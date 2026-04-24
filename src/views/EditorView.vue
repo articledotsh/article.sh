@@ -1,10 +1,175 @@
 <script setup lang="ts">
 import type { EditorSuggestionMenuItem } from '@nuxt/ui'
+import { createImageHandler } from '@nuxt/ui/utils/editor'
 import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useDocumentDirStore } from '../stores/documentDir'
 import { usePostStore } from '../stores/posts'
+
+const defaultImageHandler = createImageHandler()
+type TiptapEditor = Parameters<ReturnType<typeof createImageHandler>['execute']>[0]
+
+const imageUrlModalOpen = ref(false)
+const imageUrlDraft = ref('')
+const imageAltDraft = ref('')
+/** `insert` = new image; `update` = change URL+alt; `updateAlt` = alt only (URL field read-only) */
+const imageModalMode = ref<'insert' | 'update' | 'updateAlt'>('insert')
+const imageUrlReadonly = ref(false)
+const editorForImage = ref<TiptapEditor | null>(null)
+
+const editorImageHandlers = {
+	image: {
+		canExecute: (editor: TiptapEditor) => defaultImageHandler.canExecute(editor),
+		execute: (editor: TiptapEditor, cmd?: { src?: string }) => {
+			if (cmd?.src) {
+				return defaultImageHandler.execute(editor, cmd)
+			}
+			imageModalMode.value = 'insert'
+			imageUrlReadonly.value = false
+			editorForImage.value = editor
+			imageUrlDraft.value = ''
+			imageAltDraft.value = ''
+			imageUrlModalOpen.value = true
+			return editor.chain()
+		},
+		isActive: (editor: TiptapEditor) => defaultImageHandler.isActive(editor),
+		isDisabled: (editor: TiptapEditor) => defaultImageHandler.isDisabled?.(editor) ?? false,
+	},
+}
+
+watch(imageUrlModalOpen, (open) => {
+	if (!open) {
+		imageUrlDraft.value = ''
+		imageAltDraft.value = ''
+		editorForImage.value = null
+		imageModalMode.value = 'insert'
+		imageUrlReadonly.value = false
+	}
+})
+
+const imageModalTitle = computed(() => {
+	if (imageModalMode.value === 'updateAlt') return 'Image description (alt)'
+	if (imageModalMode.value === 'update') return 'Update image'
+	return 'Insert image'
+})
+const imageModalDescription = computed(() => {
+	if (imageModalMode.value === 'updateAlt') {
+		return 'Alt text helps screen readers and shows if the image fails to load. The address above stays the same.'
+	}
+	if (imageModalMode.value === 'update') {
+		return 'Change the link and/or the description. Both are optional except the address.'
+	}
+	return 'Add the image address (required). You can add a short description (optional).'
+})
+const imageModalPrimaryLabel = computed(() => {
+	if (imageModalMode.value === 'updateAlt' || imageModalMode.value === 'update') return 'Save'
+	return 'Insert'
+})
+
+const imageToolbarPluginKey = 'tel-image-bubble'
+
+function getImageToolbarItems(editor: TiptapEditor) {
+	if (!editor || (editor as { isDestroyed?: boolean }).isDestroyed) {
+		return []
+	}
+	const attrs = editor.getAttributes('image') as { src?: string; alt?: string } | null
+	const src = attrs?.src as string | undefined
+	const alt = attrs?.alt as string | undefined
+
+	function fillModalFromImage(mode: 'update' | 'updateAlt') {
+		imageModalMode.value = mode
+		imageUrlReadonly.value = mode === 'updateAlt'
+		editorForImage.value = editor
+		imageUrlDraft.value = String(src ?? '')
+		imageAltDraft.value = String(alt ?? '')
+		imageUrlModalOpen.value = true
+	}
+
+	return [
+		[
+			{
+				icon: 'i-lucide-download',
+				disabled: !src,
+				tooltip: { text: 'Open image' },
+				onClick: () => {
+					const u = editor.getAttributes('image')?.src
+					if (u) window.open(String(u), '_blank', 'noopener,noreferrer')
+				},
+			},
+			{
+				icon: 'i-lucide-subtitles',
+				tooltip: { text: 'Description (alt text)' },
+				onClick: () => fillModalFromImage('updateAlt'),
+			},
+			{
+				icon: 'i-lucide-refresh-cw',
+				tooltip: { text: 'Replace URL' },
+				onClick: () => fillModalFromImage('update'),
+			},
+		],
+		[
+			{
+				icon: 'i-lucide-trash',
+				tooltip: { text: 'Delete' },
+				onClick: () => {
+					editor.chain().focus().deleteSelection().run()
+				},
+			},
+		],
+	]
+}
+
+/**
+ * TipTap 3 `shouldShow` receives `{ editor, view, state, from, to, element, oldState }`.
+ * Never assume `view` is present (avoids hard-crashing the bubble plugin / editor).
+ */
+function shouldShowImageBubble(
+	p: { editor: TiptapEditor; view?: { hasFocus: () => boolean } }
+) {
+	const ed = p.editor
+	if (!ed || (ed as { isDestroyed?: boolean }).isDestroyed || !ed.isEditable) {
+		return false
+	}
+	if (!p.view) {
+		return false
+	}
+	try {
+		return ed.isActive('image') && p.view.hasFocus()
+	} catch {
+		return false
+	}
+}
+
+function confirmImageUrl(close: () => void) {
+	const url = imageUrlDraft.value.trim()
+	const alt = imageAltDraft.value.trim()
+	const ed = editorForImage.value
+	const mode = imageModalMode.value
+	if (ed) {
+		if (mode === 'insert' && url) {
+			ed.chain()
+				.focus()
+				.setImage({ src: url, alt: alt || undefined })
+				.run()
+		} else if ((mode === 'update' || mode === 'updateAlt') && url) {
+			ed.chain()
+				.focus()
+				.updateAttributes('image', {
+					src: url,
+					alt: alt || null,
+				})
+				.run()
+		}
+	}
+	imageUrlModalOpen.value = false
+	close()
+}
+
+function cancelImageUrl(close: () => void) {
+	imageUrlModalOpen.value = false
+	close()
+}
 
 const router = useRouter()
 const postStore = usePostStore()
@@ -17,8 +182,12 @@ const author = ref('')
 const body = ref('')
 
 const canPublish = computed(() => title.value.trim().length > 0 || body.value.trim().length > 0)
+const isRtlMode = computed(() => effectiveDir.value === 'rtl')
+const isMarkdownMode = ref(false)
 
-const dirLabel = computed(() => (effectiveDir.value === 'rtl' ? 'RTL' : 'LTR'))
+function toggleMarkdownMode() {
+	isMarkdownMode.value = !isMarkdownMode.value
+}
 
 watch(
 	title,
@@ -79,6 +248,7 @@ const suggestionItems: EditorSuggestionMenuItem[][] = [
 	],
 	[
 		{ type: 'label', label: 'Insert' },
+		{ kind: 'image', label: 'Image', icon: 'i-lucide-image' },
 		{ kind: 'blockquote', label: 'Blockquote', icon: 'i-lucide-text-quote' },
 		{ kind: 'codeBlock', label: 'Code Block', icon: 'i-lucide-square-code' },
 		{ kind: 'horizontalRule', label: 'Divider', icon: 'i-lucide-separator-horizontal' },
@@ -123,7 +293,7 @@ function formatTime(iso: string) {
 					:ui="authorUi"
 				/>
 			</div>
-			<div class="editor-masthead-actions" aria-label="Publish and text direction">
+			<div class="editor-masthead-actions" aria-label="Publish and editor mode controls">
 				<UButton
 					class="editor-publish !w-full !shrink-0"
 					:disabled="!canPublish"
@@ -136,26 +306,39 @@ function formatTime(iso: string) {
 				>
 					PUBLISH
 				</UButton>
-				<button
-					type="button"
-					class="dir-toggle"
-					:aria-label="`Text direction: ${dirLabel} — click to switch`"
-					@click="dirStore.toggleDirection"
-				>
-					{{ dirLabel }}
-				</button>
+				<div class="editor-toggle-row">
+					<button
+						type="button"
+						class="mode-toggle"
+						:class="{ 'is-on': isRtlMode }"
+						aria-label="Toggle right-to-left direction"
+						@click="dirStore.toggleDirection"
+					>
+						RTL
+					</button>
+					<button
+						type="button"
+						class="mode-toggle"
+						:class="{ 'is-on': isMarkdownMode }"
+						aria-label="Toggle raw markdown mode"
+						@click="toggleMarkdownMode"
+					>
+						MD
+					</button>
+				</div>
 			</div>
 		</div>
 		<UEditor
+			v-if="!isMarkdownMode"
 			v-slot="{ editor }"
 			v-model="body"
 			class="t-editor-field t-body-field w-full"
 			content-type="markdown"
 			:placeholder="{
-				placeholder: 'Your story… Type / for blocks',
+				placeholder: 'Your story… Type / for blocks, or add an image by URL',
 				mode: 'firstLine',
 			}"
-			:image="false"
+			:handlers="editorImageHandlers"
 			:mention="false"
 			:ui="editorUi"
 		>
@@ -170,7 +353,57 @@ function formatTime(iso: string) {
 				:items="suggestionItems"
 				:append-to="appendToBody"
 			/>
+			<UEditorToolbar
+				v-if="editor"
+				:editor="editor"
+				:plugin-key="imageToolbarPluginKey"
+				layout="bubble"
+				:items="getImageToolbarItems(editor)"
+				:should-show="shouldShowImageBubble"
+			/>
 		</UEditor>
+		<textarea
+			v-else
+			v-model="body"
+			class="t-editor-field t-body-field raw-markdown"
+			placeholder="Write raw markdown..."
+			spellcheck="false"
+		/>
+
+		<UModal
+			v-model:open="imageUrlModalOpen"
+			:title="imageModalTitle"
+			:description="imageModalDescription"
+		>
+			<template #body="{ close }">
+				<div class="image-modal-fields flex w-full flex-col gap-2.5">
+					<UInput
+						v-model="imageUrlDraft"
+						type="url"
+						placeholder="https://example.com/photo.jpg"
+						variant="outline"
+						class="w-full"
+						:readonly="imageUrlReadonly"
+						:autofocus="!imageUrlReadonly"
+					/>
+					<UInput
+						v-model="imageAltDraft"
+						placeholder="Description / alt (optional)"
+						variant="outline"
+						class="w-full"
+						:autofocus="imageUrlReadonly"
+						@keydown.enter.prevent="confirmImageUrl(close)"
+					/>
+				</div>
+			</template>
+			<template #footer="{ close }">
+				<div class="flex w-full flex-wrap items-center justify-end gap-2">
+					<UButton color="neutral" variant="ghost" @click="cancelImageUrl(close)">Cancel</UButton>
+					<UButton @click="confirmImageUrl(close)">{{ imageModalPrimaryLabel }}</UButton>
+				</div>
+			</template>
+		</UModal>
+
 		<section v-if="list.length" class="recent">
 			<p>Recent</p>
 			<ul>

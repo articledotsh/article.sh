@@ -7,9 +7,12 @@ const { effectiveDir } = storeToRefs(useDocumentDirStore())
 </script>
 
 <template>
-	<div class="app">
-		<main class="main" :dir="effectiveDir">
-			<RouterView />
-		</main>
-	</div>
+	<!-- UApp provides TooltipProvider + ConfigProvider; required for UTooltip (e.g. UEditorToolbar). -->
+	<UApp>
+		<div class="app">
+			<main class="main" :dir="effectiveDir">
+				<RouterView />
+			</main>
+		</div>
+	</UApp>
 </template>

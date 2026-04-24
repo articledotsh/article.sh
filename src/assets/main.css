@@ -92,8 +92,14 @@ a:hover {
 	padding-top: 0.15rem;
 }
 
-/* Dir toggle: under PUBLISH, always visible */
-.editor-masthead .dir-toggle {
+/* Mode toggles row: [RTL] [MD] under PUBLISH */
+.editor-masthead .editor-toggle-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.35rem;
+}
+
+.editor-masthead .mode-toggle {
 	width: 100%;
 	padding: 0.2rem 0.35rem;
 	font-size: 0.6rem;
@@ -101,18 +107,24 @@ a:hover {
 	letter-spacing: 0.06em;
 	font-family: var(--font-ui);
 	line-height: 1.15;
-	color: var(--ui-text-muted);
+	color: var(--ui-text-dimmed);
 	background: var(--ui-bg-elevated, var(--ui-bg));
 	border: 1px solid var(--ui-border, var(--line));
 	border-radius: 0.2rem;
 	cursor: pointer;
 	text-align: center;
-	transition: color 0.12s ease, border-color 0.12s ease;
+	transition: color 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
 }
 
-.editor-masthead .dir-toggle:hover,
-.editor-masthead .dir-toggle:focus-visible {
-	color: var(--ui-text);
+.editor-masthead .mode-toggle.is-on {
+	color: #0f5132;
+	background: #dcfce7;
+	border-color: #16a34a;
+}
+
+.editor-masthead .mode-toggle:hover,
+.editor-masthead .mode-toggle:focus-visible {
+	color: var(--ui-text-highlighted);
 	border-color: var(--ui-text-muted);
 	outline: none;
 }
@@ -166,6 +178,30 @@ a:hover {
 
 [dir='rtl'] .t-body-field .ProseMirror {
 	line-height: 1.95;
+}
+
+.t-body-field .ProseMirror img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 0.4rem 0;
+	border-radius: 0.2rem;
+}
+
+.raw-markdown {
+	display: block;
+	width: 100%;
+	min-height: min(56vh, 520px);
+	margin-top: 0.1rem;
+	padding: 0;
+	border: 0;
+	outline: none;
+	resize: vertical;
+	background: transparent;
+	color: var(--ui-text-highlighted);
+	font-family: var(--font-magazine);
+	font-size: 1.05rem;
+	line-height: 1.75;
 }
 
 .recent {

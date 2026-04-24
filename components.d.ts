@@ -13,10 +13,13 @@ declare module 'vue' {
   export interface GlobalComponents {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    UApp: typeof import('./node_modules/.pnpm/@nuxt+ui@4.6.1_@tiptap+extensions@3.22.4_@tiptap+core@3.22.4_@tiptap+pm@3.22.4__@tiptap_2e6cfbffac8be242f9acac90a99d9ce7/node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']
     UButton: typeof import('./node_modules/.pnpm/@nuxt+ui@4.6.1_@tiptap+extensions@3.22.4_@tiptap+core@3.22.4_@tiptap+pm@3.22.4__@tiptap_2e6cfbffac8be242f9acac90a99d9ce7/node_modules/@nuxt/ui/dist/runtime/components/Button.vue')['default']
     UEditor: typeof import('./node_modules/.pnpm/@nuxt+ui@4.6.1_@tiptap+extensions@3.22.4_@tiptap+core@3.22.4_@tiptap+pm@3.22.4__@tiptap_2e6cfbffac8be242f9acac90a99d9ce7/node_modules/@nuxt/ui/dist/runtime/components/Editor.vue')['default']
     UEditorDragHandle: typeof import('./node_modules/.pnpm/@nuxt+ui@4.6.1_@tiptap+extensions@3.22.4_@tiptap+core@3.22.4_@tiptap+pm@3.22.4__@tiptap_2e6cfbffac8be242f9acac90a99d9ce7/node_modules/@nuxt/ui/dist/runtime/components/EditorDragHandle.vue')['default']
     UEditorSuggestionMenu: typeof import('./node_modules/.pnpm/@nuxt+ui@4.6.1_@tiptap+extensions@3.22.4_@tiptap+core@3.22.4_@tiptap+pm@3.22.4__@tiptap_2e6cfbffac8be242f9acac90a99d9ce7/node_modules/@nuxt/ui/dist/runtime/components/EditorSuggestionMenu.vue')['default']
+    UEditorToolbar: typeof import('./node_modules/.pnpm/@nuxt+ui@4.6.1_@tiptap+extensions@3.22.4_@tiptap+core@3.22.4_@tiptap+pm@3.22.4__@tiptap_2e6cfbffac8be242f9acac90a99d9ce7/node_modules/@nuxt/ui/dist/runtime/components/EditorToolbar.vue')['default']
     UInput: typeof import('./node_modules/.pnpm/@nuxt+ui@4.6.1_@tiptap+extensions@3.22.4_@tiptap+core@3.22.4_@tiptap+pm@3.22.4__@tiptap_2e6cfbffac8be242f9acac90a99d9ce7/node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
+    UModal: typeof import('./node_modules/.pnpm/@nuxt+ui@4.6.1_@tiptap+extensions@3.22.4_@tiptap+core@3.22.4_@tiptap+pm@3.22.4__@tiptap_2e6cfbffac8be242f9acac90a99d9ce7/node_modules/@nuxt/ui/dist/runtime/components/Modal.vue')['default']
   }
 }
