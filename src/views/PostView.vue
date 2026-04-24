@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Comark } from '@comark/vue'
 import { computed, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import security from 'comark/plugins/security'
 import { useDocumentDirStore } from '../stores/documentDir'
 import { usePostStore } from '../stores/posts'
@@ -11,6 +11,7 @@ const postStore = usePostStore()
 
 const id = computed(() => String(route.params.id || ''))
 const post = computed(() => postStore.getById(id.value))
+/** Comark (`comark` + `@comark/vue`) renders stored markdown; `security` sanitizes unsafe HTML/nodes. */
 const comarkPlugins = [security()]
 
 const dirStore = useDocumentDirStore()
@@ -22,6 +23,9 @@ watch(
 	{ immediate: true }
 )
 
+/** Markdown from the post (Comark `markdown` prop expects a string). */
+const postBodyMarkdown = computed(() => (post.value ? String(post.value.body ?? '') : ''))
+
 const when = computed(() => {
 	if (!post.value) return ''
 	return new Date(post.value.createdAt).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })
@@ -30,9 +34,6 @@ const when = computed(() => {
 
 <template>
 	<article v-if="post" class="article">
-		<nav class="t-back" aria-label="Back">
-			<RouterLink to="/">← all posts</RouterLink>
-		</nav>
 		<header>
 			<h1>{{ post.title }}</h1>
 			<p class="byline">
@@ -41,15 +42,13 @@ const when = computed(() => {
 			</p>
 		</header>
 		<div class="prose">
-			<Comark :markdown="post.body" :plugins="comarkPlugins" />
+			<Suspense>
+				<Comark :markdown="postBodyMarkdown" :plugins="comarkPlugins" />
+			</Suspense>
 		</div>
-		<p class="t-foot">
-			<RouterLink to="/" class="t-link">new post</RouterLink>
-		</p>
 	</article>
 	<div v-else class="not-found" role="status">
 		<p>Not found on this device.</p>
 		<p class="muted">Pages are stored only in the browser that created them.</p>
-		<RouterLink to="/">new post</RouterLink>
 	</div>
 </template>

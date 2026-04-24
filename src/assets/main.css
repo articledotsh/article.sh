@@ -37,6 +37,10 @@ body {
 	--link: var(--ui-primary, #168acd);
 }
 
+[dir="rtl"] pre {
+	direction: ltr;
+}
+
 a {
 	color: var(--ui-primary, var(--link));
 }
@@ -323,24 +327,6 @@ a:hover {
 	height: auto;
 }
 
-.t-back {
-	margin-bottom: 1rem;
-}
-
-.t-back a {
-	font-size: 0.9rem;
-	color: var(--ui-text-muted);
-}
-
-.t-back a:hover {
-	color: var(--ui-primary);
-}
-
-.t-foot {
-	margin-top: 2rem;
-	font-size: 0.9rem;
-}
-
 .not-found {
 	text-align: center;
 	padding: 2.5rem 0;
@@ -352,10 +338,6 @@ a:hover {
 
 .not-found .muted {
 	margin-bottom: 0.8rem;
-}
-
-.t-link {
-	color: var(--ui-primary);
 }
 
 .visually-hidden {
