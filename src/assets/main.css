@@ -1,0 +1,371 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+body {
+	font-family: var(--font-ui);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	background-color: var(--ui-bg);
+	color: var(--ui-text);
+}
+
+/* Telegraph layout + no focus rings on fields / TipTap surface */
+.editor :where(
+		.t-editor-field [data-slot='base'],
+		.t-editor-field input,
+		.t-editor-field textarea,
+		.t-body-field [data-slot='content'],
+		.t-body-field .ProseMirror
+	) {
+	outline: none !important;
+	box-shadow: none !important;
+	--tw-ring-width: 0 !important;
+	--tw-ring-shadow: 0 0 #0000 !important;
+}
+
+:root {
+	--ink: #000;
+	/* UI: Inter for Latin, Vazirmatn for Persian/Arabic script (no Latin in Inter) */
+	--font-ui: 'Inter', 'Vazirmatn', Tahoma, 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+	/* Long-form: Libre Baskerville (Latin) + Vazirmatn (Farsi) — browser picks per glyph */
+	--font-magazine: 'Libre Baskerville', 'Vazirmatn', 'Iowan Old Style', 'Iowan Old Style ST', 'Palatino Linotype', Palatino, 'Times New Roman', Tahoma, serif;
+	--font-serif: var(--font-magazine);
+	/* fallbacks; dark uses --ui-* from @nuxt/ui */
+	--line: var(--ui-border, #e5e5e5);
+	--text: var(--ui-text-highlighted, #1a1a1a);
+	--muted: var(--ui-text-muted, #8e8e8e);
+	--link: var(--ui-primary, #168acd);
+}
+
+a {
+	color: var(--ui-primary, var(--link));
+}
+
+a:hover {
+	opacity: 0.9;
+}
+
+.app {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+.main {
+	flex: 1;
+	width: 100%;
+	max-width: 700px;
+	margin: 0 auto;
+	padding: 1.1rem 1.35rem 2.5rem;
+}
+
+/* Editor */
+.editor {
+	position: relative;
+	padding-top: 0.2rem;
+}
+
+/* Title row: fields + PUBLISH with dir under PUBLISH */
+.editor-masthead {
+	display: flex;
+	flex-direction: row;
+	align-items: flex-start;
+	gap: 0.6rem;
+}
+
+.editor-masthead-main {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.editor-masthead-actions {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 0.4rem;
+	flex: 0 0 auto;
+	min-width: 5.5rem;
+	padding-top: 0.15rem;
+}
+
+/* Dir toggle: under PUBLISH, always visible */
+.editor-masthead .dir-toggle {
+	width: 100%;
+	padding: 0.2rem 0.35rem;
+	font-size: 0.6rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	font-family: var(--font-ui);
+	line-height: 1.15;
+	color: var(--ui-text-muted);
+	background: var(--ui-bg-elevated, var(--ui-bg));
+	border: 1px solid var(--ui-border, var(--line));
+	border-radius: 0.2rem;
+	cursor: pointer;
+	text-align: center;
+	transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.editor-masthead .dir-toggle:hover,
+.editor-masthead .dir-toggle:focus-visible {
+	color: var(--ui-text);
+	border-color: var(--ui-text-muted);
+	outline: none;
+}
+
+.t-title-field [data-slot='base'],
+.t-title-field {
+	font-family: var(--font-magazine) !important;
+	font-size: 1.5rem !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.01em !important;
+	font-feature-settings: 'liga' 1, 'kern' 1;
+}
+
+.t-title-field {
+	margin: 0;
+}
+
+.t-author-field {
+	margin: 0 0 0.25rem;
+}
+
+.t-author-field [data-slot='base'],
+.t-author-field input {
+	font-family: var(--font-magazine) !important;
+	font-size: 0.95rem !important;
+	letter-spacing: 0.02em;
+}
+
+.t-body-field {
+	margin-top: 0.1rem;
+}
+
+.t-body-field [data-slot='content'] {
+	width: 100%;
+}
+
+.t-body-field .ProseMirror {
+	font-family: var(--font-magazine);
+	font-size: 1.125rem;
+	line-height: 1.8;
+	letter-spacing: 0.01em;
+	color: var(--ui-text-highlighted);
+	font-feature-settings: 'liga' 1, 'kern' 1, 'onum' 1;
+	unicode-bidi: plaintext;
+}
+
+[dir='rtl'] .t-title-field,
+[dir='rtl'] .t-title-field [data-slot='base'] {
+	letter-spacing: 0;
+}
+
+[dir='rtl'] .t-body-field .ProseMirror {
+	line-height: 1.95;
+}
+
+.recent {
+	margin-top: 2.5rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--line);
+}
+
+.recent p {
+	margin: 0 0 0.5rem;
+	font-size: 0.8rem;
+	color: var(--ui-text-muted);
+	font-weight: 500;
+}
+
+.recent ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.recent li {
+	margin: 0.35rem 0;
+	font-size: 0.95rem;
+}
+
+.recent a {
+	color: var(--ui-text-highlighted, var(--text));
+}
+
+.recent a:hover {
+	color: var(--link);
+}
+
+.recent .sub {
+	color: var(--ui-text-muted, var(--muted));
+	font-size: 0.8rem;
+	margin-left: 0.35rem;
+}
+
+/* Article — same editorial serif as the editor (magazine column) */
+.article,
+.prose {
+	font-family: var(--font-magazine);
+	font-feature-settings: 'liga' 1, 'kern' 1, 'onum' 1;
+	unicode-bidi: plaintext;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.article h1 {
+	font-family: var(--font-magazine);
+}
+
+.article h1 {
+	font-size: 1.9rem;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+	line-height: 1.2;
+	margin: 0 0 0.45rem;
+}
+
+[dir='rtl'] .article h1 {
+	letter-spacing: 0;
+}
+
+.byline {
+	font-size: 0.9rem;
+	color: var(--ui-text-muted);
+	margin: 0 0 1.5rem;
+}
+
+.byline .sep {
+	color: var(--ui-text-dimmed);
+}
+
+.prose {
+	font-size: 1.125rem;
+	line-height: 1.8;
+	letter-spacing: 0.01em;
+	color: var(--ui-text);
+}
+
+.prose p {
+	margin: 0 0 1em;
+}
+
+.prose a {
+	color: var(--ui-primary);
+}
+
+.prose h1,
+.prose h2,
+.prose h3 {
+	margin: 1.25em 0 0.4em;
+}
+
+.prose h1 {
+	font-size: 1.45rem;
+	font-weight: 700;
+}
+
+.prose h2 {
+	font-size: 1.28rem;
+	font-weight: 600;
+}
+
+.prose h3 {
+	font-size: 1.12rem;
+	font-weight: 600;
+}
+
+.prose h4 {
+	font-size: 1.05rem;
+	font-weight: 600;
+}
+
+.prose ul,
+.prose ol {
+	margin: 0 0 1em;
+	padding-inline-start: 1.3em;
+}
+
+.prose blockquote {
+	margin: 1em 0;
+	padding-left: 0.9rem;
+	border-left: 2px solid var(--ui-border-accented);
+	color: var(--ui-text-toned);
+}
+
+.prose pre {
+	background: var(--ui-bg-muted);
+	border: 1px solid var(--ui-border);
+	border-radius: 2px;
+	padding: 0.75rem 0.9rem;
+	overflow-x: auto;
+	font-size: 0.88em;
+}
+
+.prose :not(pre) > code {
+	font-size: 0.88em;
+	background: var(--ui-bg-muted);
+	border: 1px solid var(--ui-border);
+	padding: 0.05em 0.3em;
+	border-radius: 2px;
+	color: var(--ui-text-highlighted);
+}
+
+.prose pre code {
+	background: none;
+	padding: 0;
+	font-size: 0.92em;
+}
+
+.prose img {
+	max-width: 100%;
+	height: auto;
+}
+
+.t-back {
+	margin-bottom: 1rem;
+}
+
+.t-back a {
+	font-size: 0.9rem;
+	color: var(--ui-text-muted);
+}
+
+.t-back a:hover {
+	color: var(--ui-primary);
+}
+
+.t-foot {
+	margin-top: 2rem;
+	font-size: 0.9rem;
+}
+
+.not-found {
+	text-align: center;
+	padding: 2.5rem 0;
+}
+
+.not-found p {
+	margin: 0.4rem 0;
+}
+
+.not-found .muted {
+	margin-bottom: 0.8rem;
+}
+
+.t-link {
+	color: var(--ui-primary);
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
