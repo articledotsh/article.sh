@@ -35,6 +35,7 @@ const when = computed(() => {
 <template>
 	<article v-if="post" class="article">
 		<header>
+		{{post}}
 			<h1>{{ post.title }}</h1>
 			<p class="byline">
 				<template v-if="when">{{ post.author }}<span class="sep"> · </span>{{ when }}</template>

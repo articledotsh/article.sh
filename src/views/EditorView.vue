@@ -259,12 +259,25 @@ const appendToBody = () => document.body
 
 function publish() {
 	if (!canPublish.value) return
-	const post = postStore.createPost({
+	const payload = {
 		title: title.value.trim() || 'Untitled',
 		author: author.value.trim() || 'Anonymous',
 		body: body.value,
-	})
-	void router.push({ name: 'post', params: { id: post.id } })
+	}
+
+	void (async () => {
+		const res = await fetch('/api/posts', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify(payload),
+		})
+		if (!res.ok) {
+			const txt = await res.text()
+			throw new Error(`Publish failed (${res.status}): ${txt}`)
+		}
+		const json = (await res.json()) as { slug: string; url: string }
+		await router.push(json.url || `/${json.slug}`)
+	})()
 }
 
 function formatTime(iso: string) {

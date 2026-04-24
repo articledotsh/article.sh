@@ -1,0 +1,193 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+:root {
+	--ui-primary: black;
+	--font-ui: 'Inter', 'Vazirmatn', Tahoma, 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+	/* LTR: magazine serif first; Arabic/Persian still falls back to Vazirmatn for missing glyphs. */
+	--font-magazine-ltr: 'Libre Baskerville', 'Vazirmatn', 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+	/* RTL: Vazirmatn first so Persian/Arabic use the correct face (Baskerville has no those glyphs). */
+	--font-magazine-rtl: 'Vazirmatn', 'Libre Baskerville', Tahoma, 'Arial Unicode MS', 'Segoe UI', serif;
+	--font-magazine: var(--font-magazine-ltr);
+}
+
+.dark {
+	--ui-primary: white;
+}
+
+/* Inherit a magazine stack that prefers Vazirmatn for RTL (editor + post article). */
+[dir='rtl'] {
+	--font-magazine: var(--font-magazine-rtl);
+}
+
+body {
+	font-family: var(--font-ui);
+	background: var(--ui-bg);
+	color: var(--ui-text);
+}
+
+.main-wrap {
+	max-width: 700px;
+	margin: 0 auto;
+	padding: 1.1rem 1.35rem 2.5rem;
+}
+
+.editor {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+}
+
+.editor-masthead {
+	display: flex;
+	gap: 0.6rem;
+	align-items: flex-start;
+}
+
+/* Stack title + name; in RTL, inline-style inputs can otherwise sit on one row. */
+.editor-masthead-main {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	align-self: stretch;
+	gap: 0.35rem;
+	flex: 1;
+	min-width: 0;
+}
+
+.editor-masthead-main .t-title-field,
+.editor-masthead-main .t-author-field {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.editor-masthead-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	min-width: 5.5rem;
+}
+
+.publish-error {
+	font-size: 0.72rem;
+	line-height: 1.2;
+	color: var(--ui-error);
+}
+
+.editor-toggle-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.35rem;
+}
+
+.mode-toggle {
+	width: 100%;
+	padding: 0.2rem 0.35rem;
+	font-size: 0.6rem;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	line-height: 1.15;
+	border-radius: 0.2rem;
+	border: 1px solid var(--ui-border);
+	color: var(--ui-text-dimmed);
+	background: var(--ui-bg-elevated, var(--ui-bg));
+}
+
+.mode-toggle.is-on {
+	color: #0f5132;
+	background: #dcfce7;
+	border-color: #16a34a;
+}
+
+.t-title-field [data-slot='base'],
+.t-title-field {
+	font-family: var(--font-magazine) !important;
+	font-size: 1.5rem !important;
+	font-weight: 700 !important;
+	unicode-bidi: plaintext;
+}
+
+.t-author-field [data-slot='base'],
+.t-author-field input {
+	font-family: var(--font-magazine) !important;
+	font-size: 0.95rem !important;
+	unicode-bidi: plaintext;
+}
+
+/* Body: do not use unicode-bidi: plaintext here — it makes each line pick its own
+   direction and breaks RTL alignment, caret, and “start” edge. */
+.t-body-field .ProseMirror,
+.raw-markdown,
+.prose {
+	font-family: var(--font-magazine);
+	font-size: 1.125rem;
+	line-height: 1.8;
+	text-align: start;
+	unicode-bidi: embed;
+}
+
+/* Stronger: when the editor is RTL/LTR, match document direction (TipTap + :dir on .editor). */
+[dir='rtl'] .t-body-field .ProseMirror,
+[dir='rtl'] .raw-markdown,
+[dir='rtl'] .prose {
+	direction: rtl;
+	text-align: start;
+	unicode-bidi: embed;
+}
+
+[dir='ltr'] .t-body-field .ProseMirror,
+[dir='ltr'] .raw-markdown,
+[dir='ltr'] .prose {
+	direction: ltr;
+	text-align: start;
+	unicode-bidi: embed;
+}
+
+/* Keep body placeholder/content aligned with title/author start */
+.t-body-field [data-slot='content'],
+.t-body-field .ProseMirror {
+	padding-inline-start: 0 !important;
+	margin-inline-start: 0 !important;
+}
+
+.raw-markdown {
+	display: block;
+	width: 100%;
+	min-height: min(56vh, 520px);
+	border: 0;
+	outline: none;
+	background: transparent;
+	resize: vertical;
+}
+
+.prose img,
+.t-body-field .ProseMirror img {
+	max-width: 100%;
+	height: auto;
+}
+
+.article h1 {
+	margin: 0 0 0.45rem;
+	font-family: var(--font-magazine);
+	font-size: 1.9rem;
+	line-height: 1.2;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+	color: var(--ui-text-highlighted);
+}
+
+[dir='rtl'] .t-title-field,
+[dir='rtl'] .article h1 {
+	letter-spacing: 0;
+}
+
+.article .byline {
+	margin: 0 0 1.5rem;
+	font-family: var(--font-magazine);
+	font-size: 0.92rem;
+	line-height: 1.45;
+	color: var(--ui-text-muted);
+}
