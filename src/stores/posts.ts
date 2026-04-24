@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
 const idAlphabet = '23456789abcdefghjkmnpqrstuvwxyz'
-const makeId = customAlphabet(idAlphabet, 12)
+const makeId = customAlphabet(idAlphabet, 6)
 
 const STORAGE_KEY = 'tel-posts-v1'
 
@@ -30,6 +30,17 @@ function saveMap(m: Map<string, TelPost>) {
 	localStorage.setItem(STORAGE_KEY, JSON.stringify([...m.values()]))
 }
 
+function slugifyTitle(title: string): string {
+	const base = (title || 'untitled')
+		.normalize('NFKD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.replace(/[^\p{Letter}\p{Number}]+/gu, '-')
+		.replace(/^-+|-+$/g, '')
+		.replace(/-{2,}/g, '-')
+	return base || 'untitled'
+}
+
 export const usePostStore = defineStore('posts', () => {
 	const posts = ref<Map<string, TelPost>>(loadMap())
 	const list = computed(() => [...posts.value.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
@@ -47,8 +58,14 @@ export const usePostStore = defineStore('posts', () => {
 	}
 
 	function createPost(input: Pick<TelPost, 'title' | 'author' | 'body'>): TelPost {
+		const slugBase = slugifyTitle(input.title)
+		let id = `${slugBase}_${makeId()}`
+		while (posts.value.has(id)) {
+			id = `${slugBase}_${makeId()}`
+		}
+
 		const post: TelPost = {
-			id: makeId(),
+			id,
 			...input,
 			createdAt: new Date().toISOString(),
 		}
