@@ -3,21 +3,13 @@
 
 :root {
 	--ui-primary: black;
-	--font-ui: 'Inter', 'Vazirmatn', Tahoma, 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-	/* LTR: magazine serif first; Arabic/Persian still falls back to Vazirmatn for missing glyphs. */
-	--font-magazine-ltr: 'Libre Baskerville', 'Vazirmatn', 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
-	/* RTL: Vazirmatn first so Persian/Arabic use the correct face (Baskerville has no those glyphs). */
-	--font-magazine-rtl: 'Vazirmatn', 'Libre Baskerville', Tahoma, 'Arial Unicode MS', 'Segoe UI', serif;
-	--font-magazine: var(--font-magazine-ltr);
+	/* Merged @font-face families: see fonts-merged.css (unicode-range per script). */
+	--font-ui: 'Tel UI', Tahoma, 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+	--font-magazine: 'Tel Story', 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
 }
 
 .dark {
 	--ui-primary: white;
-}
-
-/* Inherit a magazine stack that prefers Vazirmatn for RTL (editor + post article). */
-[dir='rtl'] {
-	--font-magazine: var(--font-magazine-rtl);
 }
 
 body {
