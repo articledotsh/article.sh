@@ -3,7 +3,7 @@ import type { Editor } from '@tiptap/core'
 import type { EditorSuggestionMenuItem } from '@nuxt/ui'
 import { createImageHandler } from '@nuxt/ui/utils/editor'
 import { detectTitleDirection } from '../utils/text-direction'
-import { toValue, watchEffect } from 'vue'
+import { nextTick, unref, watch } from 'vue'
 
 const defaultImageHandler = createImageHandler()
 type TiptapEditor = Parameters<ReturnType<typeof createImageHandler>['execute']>[0]
@@ -41,14 +41,47 @@ function applyTiptapTextDirection(ed: Editor, direction: 'ltr' | 'rtl') {
 	ed.commands.setTextDirection(direction, { from: 0, to: Math.max(0, to) })
 }
 
-watchEffect(() => {
-	if (isMarkdownMode.value) return
+function getBodyTiptapEditor(): Editor | null {
 	const inst = bodyEditorRef.value
-	if (!inst?.editor) return
-	const ed = toValue(inst.editor)
+	if (!inst?.editor) return null
+	return unref(inst.editor) ?? null
+}
+
+/**
+ * `watchEffect` re-ran on every `title` keystroke (computed `docDir` re-evaluates) and
+ * could re-run on TipTap’s reactive updates. Only sync when `docDir` / mode / ref
+ * actually change, and skip if this editor already has the same dir.
+ */
+let lastTiptapDirByInstance: { instanceId: string; dir: 'ltr' | 'rtl' } | null = null
+
+function syncBodyEditorTextDir() {
+	if (isMarkdownMode.value) {
+		lastTiptapDirByInstance = null
+		return
+	}
+	const ed = getBodyTiptapEditor()
 	if (!ed || ed.isDestroyed) return
-	applyTiptapTextDirection(ed, docDir.value)
-})
+	const dir = docDir.value
+	const key = { instanceId: ed.instanceId, dir }
+	if (
+		lastTiptapDirByInstance?.instanceId === key.instanceId &&
+		lastTiptapDirByInstance?.dir === key.dir
+	) {
+		return
+	}
+	applyTiptapTextDirection(ed, dir)
+	lastTiptapDirByInstance = key
+}
+
+watch(
+	[docDir, isMarkdownMode, bodyEditorRef],
+	() => {
+		nextTick(() => {
+			syncBodyEditorTextDir()
+		})
+	},
+	{ flush: 'post' },
+)
 
 watch(title, (t) => {
 	if (!t.trim()) {
