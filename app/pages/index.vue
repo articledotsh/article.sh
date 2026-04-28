@@ -281,7 +281,7 @@ async function publish() {
 	isPublishing.value = true
 	publishError.value = ''
 	try {
-		const json = await $fetch<{ slug: string; url: string }>('/api/posts', {
+		const json = await $fetch<{ slug: string; postPath?: string; url: string }>('/api/posts', {
 			method: 'POST',
 			body: {
 				title: title.value.trim() || 'Untitled',
@@ -289,7 +289,7 @@ async function publish() {
 				body: body.value,
 			},
 		})
-		await navigateTo(json.url || `/${json.slug}`)
+		await navigateTo(json.url || `/${json.postPath || json.slug}`)
 	} catch (error: unknown) {
 		publishError.value =
 			error instanceof Error ? error.message : 'Publish failed. Check server logs and GitHub env vars.'

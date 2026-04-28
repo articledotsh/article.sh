@@ -1,5 +1,5 @@
 import { createError, defineEventHandler, getRouterParam } from 'h3'
-import { readPostMarkdown } from '../../utils/github'
+import { readPostMarkdown } from '../../../../../utils/github'
 
 function parseFrontmatter(markdown: string) {
 	const m = markdown.match(/^---\n([\s\S]*?)\n---\n?/)
@@ -17,12 +17,17 @@ function parseFrontmatter(markdown: string) {
 }
 
 export default defineEventHandler(async (event) => {
+	const year = getRouterParam(event, 'year')
+	const month = getRouterParam(event, 'month')
+	const day = getRouterParam(event, 'day')
 	const slug = getRouterParam(event, 'slug')
-	if (!slug) {
-		throw createError({ statusCode: 400, statusMessage: 'Missing slug' })
+
+	if (!year || !month || !day || !slug) {
+		throw createError({ statusCode: 400, statusMessage: 'Missing post path params' })
 	}
 
-	const markdown = await readPostMarkdown(slug)
+	const postPath = `${year}/${month}/${day}/${slug}`
+	const markdown = await readPostMarkdown(postPath)
 	if (!markdown) {
 		throw createError({ statusCode: 404, statusMessage: 'Post not found' })
 	}
@@ -30,6 +35,7 @@ export default defineEventHandler(async (event) => {
 	const { frontmatter, body } = parseFrontmatter(markdown)
 	return {
 		id: slug,
+		path: postPath,
 		title: frontmatter.title || slug,
 		author: frontmatter.author || 'Anonymous',
 		createdAt: frontmatter.createdAt || '',

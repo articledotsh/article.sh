@@ -17,10 +17,11 @@ export default defineEventHandler(async (event) => {
 `
 	}
 
-	const slug = path.replace(/^\/+/, '')
-	if (!slug || slug.includes('/')) return
+	const postPath = path.replace(/^\/+/, '')
+	const parts = postPath.split('/')
+	if (parts.length !== 4 || parts.some((p) => !p)) return
 
-	const markdown = await readPostMarkdown(slug)
+	const markdown = await readPostMarkdown(postPath)
 	if (!markdown) return
 	setHeader(event, 'content-type', 'text/markdown; charset=utf-8')
 	return markdown

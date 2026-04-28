@@ -27,12 +27,12 @@ async function gh(path: string, init: RequestInit = {}) {
 	})
 }
 
-function contentPath(slug: string) {
-	return `posts/${slug}.md`
+function contentPath(postPath: string) {
+	return `posts/${postPath}.md`
 }
 
-export async function readPostMarkdown(slug: string): Promise<string | null> {
-	const path = contentPath(slug)
+export async function readPostMarkdown(postPath: string): Promise<string | null> {
+	const path = contentPath(postPath)
 	const encoded = encodeURIComponent(path)
 	const res = await gh(`/repos/${org()}/${repo()}/contents/${encoded}?ref=${branch()}`)
 
@@ -50,15 +50,15 @@ export async function readPostMarkdown(slug: string): Promise<string | null> {
 	return Buffer.from(json.content, 'base64').toString('utf8')
 }
 
-export async function writePostMarkdown(args: { slug: string; markdown: string }) {
-	const path = contentPath(args.slug)
+export async function writePostMarkdown(args: { postPath: string; markdown: string }) {
+	const path = contentPath(args.postPath)
 	const encoded = encodeURIComponent(path)
 	const content = Buffer.from(args.markdown, 'utf8').toString('base64')
 
 	const res = await gh(`/repos/${org()}/${repo()}/contents/${encoded}`, {
 		method: 'PUT',
 		body: JSON.stringify({
-			message: `create post: ${args.slug}`,
+			message: `create post: ${args.postPath}`,
 			content,
 			branch: branch(),
 		}),

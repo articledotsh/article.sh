@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Comark } from '@comark/vue'
 import security from 'comark/plugins/security'
-import { detectTitleDirection } from '../utils/text-direction'
+import { detectTitleDirection } from '../../../../utils/text-direction'
 
 type PostDTO = {
 	id: string
+	path: string
 	title: string
 	author: string
 	createdAt: string
@@ -12,12 +13,18 @@ type PostDTO = {
 }
 
 const route = useRoute()
-const slug = computed(() => String(route.params.slug || ''))
+const postPath = computed(() => {
+	const year = String(route.params.year || '')
+	const month = String(route.params.month || '')
+	const day = String(route.params.day || '')
+	const slug = String(route.params.slug || '')
+	return `${year}/${month}/${day}/${slug}`
+})
 
 const { data: post } = await useAsyncData(
-	() => `post-${slug.value}`,
-	() => $fetch<PostDTO>(`/api/posts/${slug.value}`),
-	{ watch: [slug] },
+	() => `post-${postPath.value}`,
+	() => $fetch<PostDTO>(`/api/posts/${postPath.value}`),
+	{ watch: [postPath] },
 )
 
 const when = computed(() => {

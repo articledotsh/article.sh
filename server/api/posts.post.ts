@@ -1,6 +1,6 @@
 import { createError, defineEventHandler, readBody } from 'h3'
 import { writePostMarkdown } from '../utils/github'
-import { makePostSlug } from '../utils/slug'
+import { makePostPath } from '../utils/slug'
 
 type PostInput = {
 	title?: string
@@ -12,11 +12,11 @@ function escapeQuotes(v: string) {
 	return v.replace(/"/g, '\\"')
 }
 
-function buildMarkdown(input: { title: string; author: string; body: string }) {
+function buildMarkdown(input: { title: string; author: string; body: string; createdAt: string }) {
 	return `---
 title: "${escapeQuotes(input.title)}"
 author: "${escapeQuotes(input.author)}"
-createdAt: "${new Date().toISOString()}"
+createdAt: "${input.createdAt}"
 ---
 
 ${input.body}
@@ -34,11 +34,15 @@ export default defineEventHandler(async (event) => {
 		throw createError({ statusCode: 400, statusMessage: 'title or body required' })
 	}
 
+	const now = new Date()
+	const createdAt = now.toISOString()
+
 	for (let i = 0; i < 5; i++) {
-		const slug = makePostSlug(title)
+		const postPath = makePostPath(title, now)
+		const slug = postPath.split('/').pop() || postPath
 		try {
-			await writePostMarkdown({ slug, markdown: buildMarkdown({ title, author, body }) })
-			return { slug, url: `/${slug}` }
+			await writePostMarkdown({ postPath, markdown: buildMarkdown({ title, author, body, createdAt }) })
+			return { slug, postPath, url: `/${postPath}` }
 		} catch (error: unknown) {
 			if (typeof error === 'object' && error && 'statusCode' in error && (error as { statusCode?: number }).statusCode === 409) {
 				continue
