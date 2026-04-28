@@ -6,6 +6,9 @@
 	/* Merged @font-face families: see fonts-merged.css (unicode-range per script). */
 	--font-ui: 'Tel UI', Tahoma, 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 	--font-magazine: 'Tel Story', 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+	/* Shared vertical rhythm for editor + published article. */
+	--space-title-author: 0.2rem;
+	--space-author-content: 1.45rem;
 }
 
 .dark {
@@ -40,6 +43,7 @@ body {
 	display: flex;
 	gap: 0.6rem;
 	align-items: flex-start;
+	margin-bottom: var(--space-author-content);
 }
 
 /* Stack title + name; in RTL, inline-style inputs can otherwise sit on one row. */
@@ -48,7 +52,7 @@ body {
 	flex-direction: column;
 	align-items: stretch;
 	align-self: stretch;
-	gap: 0.35rem;
+	gap: var(--space-title-author);
 	flex: 1;
 	min-width: 0;
 }
@@ -186,7 +190,7 @@ body {
 }
 
 .article h1 {
-	margin: 0 0 0.45rem;
+	margin: 0 0 var(--space-title-author);
 	font-family: var(--font-magazine);
 	font-size: 1.9rem;
 	line-height: 1.2;
@@ -201,7 +205,7 @@ body {
 }
 
 .article .byline {
-	margin: 0 0 1.5rem;
+	margin: 0 0 var(--space-author-content);
 	font-family: var(--font-magazine);
 	font-size: 0.92rem;
 	line-height: 1.45;
