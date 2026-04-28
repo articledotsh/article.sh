@@ -3,7 +3,7 @@ import type { Editor } from '@tiptap/core'
 import type { EditorSuggestionMenuItem } from '@nuxt/ui'
 import { createImageHandler } from '@nuxt/ui/utils/editor'
 import { detectTitleDirection } from '../utils/text-direction'
-import { nextTick, unref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, unref, watch } from 'vue'
 
 const defaultImageHandler = createImageHandler()
 type TiptapEditor = Parameters<ReturnType<typeof createImageHandler>['execute']>[0]
@@ -22,6 +22,7 @@ const documentDir = ref<DocumentDirState>({ mode: 'auto' })
 const isMarkdownMode = ref(false)
 const isPublishing = ref(false)
 const publishError = ref('')
+const DRAFT_STORAGE_KEY = 'tel:editor-draft:v1'
 
 const canPublish = computed(() => title.value.trim().length > 0 || body.value.trim().length > 0)
 const docDir = computed<'ltr' | 'rtl'>(() =>
@@ -82,6 +83,66 @@ watch(
 	},
 	{ flush: 'post' },
 )
+
+type EditorDraft = {
+	title: string
+	author: string
+	body: string
+	documentDir: DocumentDirState
+	isMarkdownMode: boolean
+}
+
+function isDirState(value: unknown): value is DocumentDirState {
+	if (!value || typeof value !== 'object') return false
+	const v = value as { mode?: unknown; value?: unknown }
+	if (v.mode === 'auto') return true
+	return v.mode === 'manual' && (v.value === 'ltr' || v.value === 'rtl')
+}
+
+function saveDraft() {
+	if (!import.meta.client) return
+	const payload: EditorDraft = {
+		title: title.value,
+		author: author.value,
+		body: body.value,
+		documentDir: documentDir.value,
+		isMarkdownMode: isMarkdownMode.value,
+	}
+	localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload))
+}
+
+let saveDraftTimer: ReturnType<typeof setTimeout> | null = null
+
+function scheduleDraftSave() {
+	if (saveDraftTimer) clearTimeout(saveDraftTimer)
+	saveDraftTimer = setTimeout(() => {
+		saveDraft()
+		saveDraftTimer = null
+	}, 250)
+}
+
+watch([title, author, body, documentDir, isMarkdownMode], scheduleDraftSave)
+
+onMounted(() => {
+	if (!import.meta.client) return
+	const raw = localStorage.getItem(DRAFT_STORAGE_KEY)
+	if (!raw) return
+	try {
+		const parsed = JSON.parse(raw) as Partial<EditorDraft>
+		title.value = typeof parsed.title === 'string' ? parsed.title : ''
+		author.value = typeof parsed.author === 'string' ? parsed.author : ''
+		body.value = typeof parsed.body === 'string' ? parsed.body : ''
+		documentDir.value = isDirState(parsed.documentDir) ? parsed.documentDir : { mode: 'auto' }
+		isMarkdownMode.value = typeof parsed.isMarkdownMode === 'boolean' ? parsed.isMarkdownMode : false
+	} catch {
+		localStorage.removeItem(DRAFT_STORAGE_KEY)
+	}
+})
+
+onBeforeUnmount(() => {
+	if (saveDraftTimer) clearTimeout(saveDraftTimer)
+	saveDraft()
+})
 
 watch(title, (t) => {
 	if (!t.trim()) {

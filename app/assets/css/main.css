@@ -22,6 +22,9 @@ body {
 	max-width: 700px;
 	margin: 0 auto;
 	padding: 1.1rem 1.35rem 2.5rem;
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
 }
 
 .editor {
@@ -29,6 +32,8 @@ body {
 	display: flex;
 	flex-direction: column;
 	align-items: stretch;
+	flex: 1;
+	min-height: 0;
 }
 
 .editor-masthead {
@@ -111,6 +116,13 @@ body {
 
 /* Body: do not use unicode-bidi: plaintext here — it makes each line pick its own
    direction and breaks RTL alignment, caret, and “start” edge. */
+.t-body-field {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+}
+
 .t-body-field .ProseMirror,
 .raw-markdown,
 .prose {
@@ -145,14 +157,26 @@ body {
 	margin-inline-start: 0 !important;
 }
 
+.t-body-field [data-slot='content'] {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+}
+
+.t-body-field .ProseMirror {
+	flex: 1;
+	min-height: 100%;
+}
+
 .raw-markdown {
 	display: block;
 	width: 100%;
-	min-height: min(56vh, 520px);
+	flex: 1;
+	min-height: 0;
 	border: 0;
 	outline: none;
 	background: transparent;
-	resize: vertical;
+	resize: none;
 }
 
 .prose img,
