@@ -1,6 +1,7 @@
 {
-  "name": "Tel",
-  "short_name": "Tel",
+  "name": "Article.sh",
+  "short_name": "Article.sh",
+  "description": "A distraction-free markdown editor for publishing beautiful articles.",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
