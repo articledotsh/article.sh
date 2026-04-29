@@ -5,7 +5,10 @@
 	"scripts": {
 		"dev": "nuxt dev",
 		"build": "nuxt build",
-		"preview": "nuxt preview"
+		"preview": "nuxt preview",
+		"articles:sync": "tsx scripts/sync-articles-to-github.ts",
+		"articles:sync:dry": "tsx scripts/sync-articles-to-github.ts --dry-run",
+		"articles:commit": "./scripts/commit-articles-repo.sh"
 	},
 	"dependencies": {
 		"@comark/vue": "^0.3.1",
@@ -31,8 +34,10 @@
 		"@types/node": "^25.6.0",
 		"@vitejs/plugin-vue": "^6.0.6",
 		"@vue/tsconfig": "^0.9.1",
+		"dotenv": "^17.4.2",
 		"nuxt-og-image": "^6.4.8",
 		"png-to-ico": "^3.0.1",
+		"tsx": "^4.21.0",
 		"typescript": "^6.0.3",
 		"vite": "^8.0.10",
 		"vue-tsc": "^3.2.7"
