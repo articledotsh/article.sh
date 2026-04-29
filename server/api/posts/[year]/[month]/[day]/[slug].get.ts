@@ -1,20 +1,5 @@
 import { createError, defineEventHandler, getRouterParam } from 'h3'
-import { readPostMarkdown } from '../../../../../utils/github'
-
-function parseFrontmatter(markdown: string) {
-	const m = markdown.match(/^---\n([\s\S]*?)\n---\n?/)
-	if (!m) return { frontmatter: {} as Record<string, string>, body: markdown }
-
-	const frontmatter: Record<string, string> = {}
-	for (const line of m[1].split('\n')) {
-		const idx = line.indexOf(':')
-		if (idx === -1) continue
-		const key = line.slice(0, idx).trim()
-		const value = line.slice(idx + 1).trim().replace(/^"(.*)"$/, '$1')
-		frontmatter[key] = value
-	}
-	return { frontmatter, body: markdown.slice(m[0].length) }
-}
+import { loadPostDto } from '../../../../../utils/post-dto'
 
 export default defineEventHandler(async (event) => {
 	const year = getRouterParam(event, 'year')
@@ -27,18 +12,10 @@ export default defineEventHandler(async (event) => {
 	}
 
 	const postPath = `${year}/${month}/${day}/${slug}`
-	const markdown = await readPostMarkdown(postPath)
-	if (!markdown) {
+	const dto = await loadPostDto(postPath)
+	if (!dto) {
 		throw createError({ statusCode: 404, statusMessage: 'Post not found' })
 	}
 
-	const { frontmatter, body } = parseFrontmatter(markdown)
-	return {
-		id: slug,
-		path: postPath,
-		title: frontmatter.title || slug,
-		author: frontmatter.author || 'Anonymous',
-		createdAt: frontmatter.createdAt || '',
-		body,
-	}
+	return dto
 })

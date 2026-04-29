@@ -37,6 +37,32 @@ body {
 	flex-direction: column;
 }
 
+.theme-toggle-fixed {
+	position: fixed;
+	top: 0.7rem;
+	right: 0.7rem;
+	z-index: 60;
+	/* Nuxt UI buttons default to flex-start; icon-only looks off-center without this */
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	width: 1.9rem;
+	height: 1.9rem;
+	min-width: 1.9rem;
+	min-height: 1.9rem;
+	box-sizing: border-box;
+	border-radius: 9999px;
+	background: color-mix(in srgb, var(--ui-bg-elevated) 85%, transparent);
+	backdrop-filter: blur(6px);
+}
+
+.theme-toggle-fixed [data-slot='leadingIcon'],
+.theme-toggle-fixed [data-slot='trailingIcon'] {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
 .editor {
 	position: relative;
 	display: flex;

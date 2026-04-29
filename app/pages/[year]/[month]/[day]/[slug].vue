@@ -16,11 +16,20 @@ type PostDTO = {
 }
 
 const route = useRoute()
+
+function normalizeSlugSegment(raw: string) {
+	const s = String(raw || '')
+	const lower = s.toLowerCase()
+	if (lower.endsWith('.json')) return s.slice(0, -'.json'.length)
+	if (lower.endsWith('.md')) return s.slice(0, -'.md'.length)
+	return s
+}
+
 const postPath = computed(() => {
 	const year = String(route.params.year || '')
 	const month = String(route.params.month || '')
 	const day = String(route.params.day || '')
-	const slug = String(route.params.slug || '')
+	const slug = normalizeSlugSegment(String(route.params.slug || ''))
 	return `${year}/${month}/${day}/${slug}`
 })
 
