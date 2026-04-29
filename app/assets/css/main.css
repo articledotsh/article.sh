@@ -103,18 +103,25 @@ body {
 	border-color: #16a34a;
 }
 
+/* Match `.article h1` on the post page */
 .t-title-field [data-slot='base'],
-.t-title-field {
+.t-title-field input {
 	font-family: var(--font-magazine) !important;
-	font-size: 1.5rem !important;
+	font-size: 1.9rem !important;
+	line-height: 1.2 !important;
 	font-weight: 700 !important;
+	letter-spacing: 0.01em;
+	color: var(--ui-text-highlighted);
 	unicode-bidi: plaintext;
 }
 
+/* Match `.article .byline` on the post page */
 .t-author-field [data-slot='base'],
 .t-author-field input {
 	font-family: var(--font-magazine) !important;
-	font-size: 0.95rem !important;
+	font-size: 0.92rem !important;
+	line-height: 1.45 !important;
+	color: var(--ui-text-muted);
 	unicode-bidi: plaintext;
 }
 

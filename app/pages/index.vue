@@ -315,14 +315,14 @@ function toggleRtlMode() {
 					class="t-title-field"
 					placeholder="Title"
 					variant="none"
-					:ui="{ base: '!px-0' }"
+					:ui="{ base: '!p-0' }"
 				/>
 				<UInput
 					v-model="author"
 					class="t-author-field"
 					placeholder="Your name"
 					variant="none"
-					:ui="{ base: '!px-0' }"
+					:ui="{ base: '!p-0' }"
 				/>
 			</div>
 
