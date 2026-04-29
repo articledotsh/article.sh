@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Comark } from '@comark/vue'
+import highlight from 'comark/plugins/highlight'
 import security from 'comark/plugins/security'
+import githubLight from '@shikijs/themes/github-light'
+import githubDark from '@shikijs/themes/github-dark'
 import { detectTitleDirection } from '../../../../utils/text-direction'
 
 type PostDTO = {
@@ -33,7 +36,15 @@ const when = computed(() => {
 })
 const postDir = computed<'ltr' | 'rtl'>(() => detectTitleDirection(post.value?.title || ''))
 
-const plugins = [security()]
+const plugins = [
+  security(),
+  highlight({
+    themes: {
+      light: githubLight,
+      dark: githubDark,
+    }
+  }),
+]
 </script>
 
 <template>

@@ -31,7 +31,13 @@ function contentPath(postPath: string) {
 	return `posts/${postPath}.md`
 }
 
-export async function readPostMarkdown(postPath: string): Promise<string | null> {
+/** CDN GET — fast, does not use REST quota; works with Bearer PAT for private repos */
+function rawGithubUrl(filePath: string) {
+	const parts = filePath.split('/').map(encodeURIComponent)
+	return `https://raw.githubusercontent.com/${encodeURIComponent(org())}/${encodeURIComponent(repo())}/${encodeURIComponent(branch())}/${parts.join('/')}`
+}
+
+async function readPostMarkdownFromApi(postPath: string): Promise<string | null> {
 	const path = contentPath(postPath)
 	const encoded = encodeURIComponent(path)
 	const res = await gh(`/repos/${org()}/${repo()}/contents/${encoded}?ref=${branch()}`)
@@ -48,6 +54,34 @@ export async function readPostMarkdown(postPath: string): Promise<string | null>
 	}
 
 	return Buffer.from(json.content, 'base64').toString('utf8')
+}
+
+/**
+ * Prefer raw.githubusercontent.com (CDN), fall back to Contents API on failure.
+ * Raw avoids REST rate limits for reads when available; API handles edge cases and outages.
+ */
+export async function readPostMarkdown(postPath: string): Promise<string | null> {
+	const path = contentPath(postPath)
+	const url = rawGithubUrl(path)
+
+	let res: Response
+	try {
+		res = await fetch(url, {
+			headers: {
+				Authorization: `Bearer ${token()}`,
+				Accept: 'text/plain,text/markdown,*/*',
+				'User-Agent': 'tel-nitro',
+			},
+		})
+	} catch {
+		return readPostMarkdownFromApi(postPath)
+	}
+
+	if (res.status === 404) return null
+
+	if (res.ok) return res.text()
+
+	return readPostMarkdownFromApi(postPath)
 }
 
 export async function writePostMarkdown(args: { postPath: string; markdown: string }) {
