@@ -1,5 +1,6 @@
-import { createError, defineEventHandler, getRouterParam } from 'h3'
-import { loadPostDto } from '../../../../../utils/post-dto'
+import { createError, defineEventHandler, getRequestHeader, getRouterParam } from 'h3'
+import { parseFrontmatter } from '../../../../../utils/post-dto'
+import { readPostMarkdown } from '../../../../../utils/github'
 
 export default defineEventHandler(async (event) => {
 	const year = getRouterParam(event, 'year')
@@ -12,10 +13,24 @@ export default defineEventHandler(async (event) => {
 	}
 
 	const postPath = `${year}/${month}/${day}/${slug}`
-	const dto = await loadPostDto(postPath)
-	if (!dto) {
+	const markdown = await readPostMarkdown(postPath)
+	if (!markdown) {
 		throw createError({ statusCode: 404, statusMessage: 'Post not found' })
 	}
 
-	return dto
+	const accept = String(getRequestHeader(event, 'accept') ?? '').toLowerCase()
+	if (accept.includes('application/json')) {
+		const id = slug
+		const { frontmatter, body } = parseFrontmatter(markdown)
+		return {
+			id,
+			path: postPath,
+			title: frontmatter.title || slug,
+			author: frontmatter.author || 'Anonymous',
+			createdAt: frontmatter.createdAt || '',
+			body,
+		}
+	}
+
+	return markdown
 })

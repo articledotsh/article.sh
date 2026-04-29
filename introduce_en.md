@@ -2,15 +2,7 @@
 
 article.sh is a rich, simple place to publish articles. It gives humans and agents one reliable publishing surface.
 
-## What Makes article.sh Different
-
-Most writing tools optimize for either people or automation.
-article.sh is designed for both from day one.
-
-- Clean writing experience for humans
-- Predictable URL and API behavior for agents
-- One canonical post path with format negotiation
-- Fast publishing with safe defaults
+Most writing tools optimize for either people or automation. article.sh is designed for both from day one.
 
 ## Core Publishing Model
 
