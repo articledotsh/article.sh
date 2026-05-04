@@ -56,16 +56,19 @@ const isPublishing = ref(false)
 const publishError = ref('')
 const DRAFT_STORAGE_KEY = 'tel:editor-draft:v1'
 
+/** Static StarterKit fragment — keeps one TipTap extension graph (no reactive churn). */
+const EDITOR_STARTER_KIT_DIR_AUTO = {
+	paragraph: { HTMLAttributes: { dir: 'auto' as const } },
+	heading: { HTMLAttributes: { dir: 'auto' as const } },
+}
+
 const canPublish = computed(() => title.value.trim().length > 0 || body.value.trim().length > 0)
 const docDir = computed<'ltr' | 'rtl'>(() =>
 	documentDir.value.mode === 'manual' ? documentDir.value.value : detectTitleDirection(title.value),
 )
 const isRtlMode = computed(() => docDir.value === 'rtl')
 
-/**
- * TipTap text direction: keep it identical to the resolved `docDir` (never `auto` on
- * blocks — that + unicode-bidi: plaintext caused mixed LTR/RTL lines and a wrong caret).
- */
+/** Auto: native `dir="auto"` on blocks via StarterKit; manual: `text-direction` + `unsetTextDirection`. */
 const bodyEditorRef = ref<{ editor?: import('vue').ShallowRef<Editor | undefined> } | null>(null)
 
 function applyTiptapTextDirection(ed: Editor, direction: 'ltr' | 'rtl') {
@@ -74,17 +77,17 @@ function applyTiptapTextDirection(ed: Editor, direction: 'ltr' | 'rtl') {
 	ed.commands.setTextDirection(direction, { from: 0, to: Math.max(0, to) })
 }
 
+function clearBodyTextDirection(ed: Editor) {
+	if (ed.isDestroyed) return
+	ed.commands.unsetTextDirection({ from: 0, to: ed.state.doc.content.size })
+}
+
 function getBodyTiptapEditor(): Editor | null {
 	const inst = bodyEditorRef.value
 	if (!inst?.editor) return null
 	return unref(inst.editor) ?? null
 }
 
-/**
- * `watchEffect` re-ran on every `title` keystroke (computed `docDir` re-evaluates) and
- * could re-run on TipTap’s reactive updates. Only sync when `docDir` / mode / ref
- * actually change, and skip if this editor already has the same dir.
- */
 let lastTiptapDirByInstance: { instanceId: string; dir: 'ltr' | 'rtl' } | null = null
 
 function syncBodyEditorTextDir() {
@@ -94,7 +97,14 @@ function syncBodyEditorTextDir() {
 	}
 	const ed = getBodyTiptapEditor()
 	if (!ed || ed.isDestroyed) return
-	const dir = docDir.value
+
+	if (documentDir.value.mode !== 'manual') {
+		clearBodyTextDirection(ed)
+		lastTiptapDirByInstance = null
+		return
+	}
+
+	const dir = documentDir.value.value
 	const key = { instanceId: ed.instanceId, dir }
 	if (
 		lastTiptapDirByInstance?.instanceId === key.instanceId &&
@@ -107,7 +117,12 @@ function syncBodyEditorTextDir() {
 }
 
 watch(
-	[docDir, isMarkdownMode, bodyEditorRef],
+	[
+		() => documentDir.value.mode,
+		() => (documentDir.value.mode === 'manual' ? docDir.value : '_'),
+		isMarkdownMode,
+		bodyEditorRef,
+	],
 	() => {
 		nextTick(() => {
 			syncBodyEditorTextDir()
@@ -353,8 +368,15 @@ function toggleRtlMode() {
 </script>
 
 <template>
-	<div class="editor" :dir="docDir">
-		<div class="editor-masthead">
+	<div
+		class="editor"
+		:dir="docDir"
+		:class="{
+			'editor--body-force-rtl': documentDir.mode === 'manual' && docDir === 'rtl',
+			'editor--body-force-ltr': documentDir.mode === 'manual' && docDir === 'ltr',
+		}"
+	>
+		<div class="editor-masthead px-8">
 			<div class="editor-masthead-main">
 				<UInput
 					v-model="title"
@@ -378,7 +400,9 @@ function toggleRtlMode() {
 					:disabled="!canPublish || isPublishing"
 					:loading="isPublishing"
 					block
-					:ui="{ base: 'bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90' }"
+					:ui="{
+						base: 'bg-[#ed6f5c] text-white hover:bg-[#e25e4a] shadow-[0_14px_26px_-16px_#ed6f5c] dark:bg-white dark:text-neutral-950 dark:hover:bg-white/90 dark:shadow-none',
+					}"
 					@click="publish"
 				>
 					PUBLISH
@@ -391,39 +415,55 @@ function toggleRtlMode() {
 			</div>
 		</div>
 
-		<UEditor
-			v-if="!isMarkdownMode"
-			ref="bodyEditorRef"
-			v-slot="{ editor }"
-			v-model="body"
-			class="t-body-field"
-			content-type="markdown"
-			:text-direction="docDir"
-			:placeholder="{
-				placeholder: 'Your story… Type / for blocks, or add an image by URL',
-				mode: 'firstLine',
-			}"
-			:handlers="editorImageHandlers"
-			:mention="false"
+		<!-- `dir` isolated from masthead: LTR title must not force the TipTap root to LTR or mixed paragraphs break. -->
+		<div
+			class="editor-body"
+			dir="auto"
 		>
-			<UEditorDragHandle
-				v-if="editor"
-				:key="docDir"
-				:editor="editor"
-				:options="{ placement: docDir === 'rtl' ? 'right-start' : 'left-start' }"
-			/>
-			<UEditorSuggestionMenu v-if="editor" :editor="editor" :items="suggestionItems" :append-to="appendToBody" />
-			<UEditorToolbar
-				v-if="editor"
-				:editor="editor"
-				plugin-key="tel-image-bubble"
-				layout="bubble"
-				:items="getImageToolbarItems(editor)"
-				:should-show="shouldShowImageBubble"
-			/>
-		</UEditor>
+			<UEditor
+				v-if="!isMarkdownMode"
+				ref="bodyEditorRef"
+				v-slot="{ editor }"
+				v-model="body"
+				class="t-body-field"
+				content-type="markdown"
+				:starter-kit="EDITOR_STARTER_KIT_DIR_AUTO"
+				:text-direction="documentDir.mode === 'manual' ? docDir : undefined"
+				:editor-props="{ attributes: { dir: documentDir.mode === 'manual' ? docDir : 'auto' } }"
+				:placeholder="{
+					placeholder: 'Your story… Type / for blocks, or add an image by URL',
+					mode: 'firstLine',
+				}"
+				:handlers="editorImageHandlers"
+				:mention="false"
+				:ui="{ base: 'px-8!' }"
+			>
+				<UEditorDragHandle
+					v-if="editor"
+					:key="docDir"
+					:editor="editor"
+					:options="{ placement: docDir === 'rtl' ? 'right-start' : 'left-start' }"
+				/>
+				<UEditorSuggestionMenu v-if="editor" :editor="editor" :items="suggestionItems" :append-to="appendToBody" />
+				<UEditorToolbar
+					v-if="editor"
+					:editor="editor"
+					plugin-key="tel-image-bubble"
+					layout="bubble"
+					:items="getImageToolbarItems(editor)"
+					:should-show="shouldShowImageBubble"
+				/>
+			</UEditor>
 
-		<textarea v-else v-model="body" class="raw-markdown" placeholder="Write raw markdown..." spellcheck="false" />
+			<textarea
+				v-else
+				v-model="body"
+				class="raw-markdown"
+				dir="auto"
+				placeholder="Write raw markdown..."
+				spellcheck="false"
+			/>
+		</div>
 
 		<UModal v-model:open="imageUrlModalOpen" :title="imageModalTitle">
 			<template #body="{ close }">

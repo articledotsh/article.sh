@@ -120,8 +120,10 @@ useHead({
 			<h1>{{ rawTitle }}</h1>
 			<p class="byline">{{ author }}<span v-if="when"> · {{ when }}</span></p>
 		</header>
-		<div class="prose">
-			<ComarkRenderer :tree="tree" />
+		<div class="article-body" dir="auto">
+			<div class="prose">
+				<ComarkRenderer :tree="tree" />
+			</div>
 		</div>
 	</article>
 	<div v-else class="not-found">

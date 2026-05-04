@@ -12,7 +12,7 @@ defineProps({
 
 <template>
   <div
-    class="w-full h-full flex flex-col p-[60px] justify-between bg-neutral-50 text-neutral-900 dark:bg-neutral-900 dark:text-white"
+    class="w-full h-full flex flex-col p-[60px] justify-between bg-[#efe7d2] text-[#15140f] dark:bg-neutral-900 dark:text-white"
     :style="backgroundImage ? { backgroundImage: `url(${backgroundImage})` } : void 0"
   >
     <!-- <div class="flex items-start">
@@ -45,7 +45,7 @@ defineProps({
       </div>
       <div class="flex flex-col">
         <span class="text-[32px] font-semibold">{{ author }}</span>
-        <span class="text-[24px] text-neutral-400">{{ date }}</span>
+        <span class="text-[24px] text-[#8b8676] dark:text-neutral-400">{{ date }}</span>
       </div>
     </div>
   </div>

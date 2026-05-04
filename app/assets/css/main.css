@@ -2,18 +2,57 @@
 @import '@nuxt/ui';
 
 :root {
-	--ui-primary: black;
-	/* Merged @font-face families: see fonts-merged.css (unicode-range per script). */
-	--font-ui: 'Tel UI', Tahoma, 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-	--font-magazine: 'Tel Story', 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
 	/* Shared vertical rhythm for editor + published article. */
 	--space-title-author: 0.2rem;
 	--space-author-content: 1.45rem;
 }
 
-.dark {
-	--ui-primary: white;
+/*
+ * Light mode: Open Design–inspired palette + Inter / Inter Tight / Playfair / JetBrains Mono.
+ * Persian/Arabic: `Vazirmatn` + Tel composite families (fonts-merged.css).
+ */
+:root:not(.dark) {
+	/* Vazirmatn first: Inter may expose Arabic codepoints with wrong glyphs before we reach Vazirmatn. */
+	--font-display: Vazirmatn, 'Inter Tight', 'Inter', 'Tel UI', Tahoma, 'Segoe UI', system-ui,
+		sans-serif;
+	--font-ui: Vazirmatn, 'Inter', 'Tel UI', Tahoma, 'Segoe UI', -apple-system, BlinkMacSystemFont,
+		system-ui, sans-serif;
+	--font-body: Vazirmatn, 'Inter', 'Tel Story', 'Iowan Old Style', 'Palatino Linotype', Georgia,
+		serif;
+	--font-accent-serif: 'Playfair Display', Vazirmatn, 'Times New Roman', Georgia, serif;
+	--font-mono: 'JetBrains Mono', Vazirmatn, 'SF Mono', Menlo, ui-monospace, monospace;
+
+	--ui-text-dimmed: #8b8676;
+	--ui-text-muted: #5a5448;
+	--ui-text-toned: #3d392f;
+	--ui-text: #2a2620;
+	--ui-text-highlighted: #15140f;
+	--ui-text-inverted: #fffefd;
+
+	--ui-bg: #efe7d2;
+	--ui-bg-muted: #ece4cf;
+	--ui-bg-elevated: #f7f1de;
+	--ui-bg-accented: #ddd2b6;
+	--ui-bg-inverted: #15140f;
+
+	--ui-border: rgba(21, 20, 15, 0.16);
+	--ui-border-muted: rgba(21, 20, 15, 0.08);
+	--ui-border-accented: rgba(21, 20, 15, 0.22);
+	--ui-border-inverted: #15140f;
 }
+
+:root.dark {
+	--font-display: Vazirmatn, 'Tel Story', 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman',
+		serif;
+	--font-ui: Vazirmatn, 'Tel UI', Tahoma, 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui,
+		sans-serif;
+	--font-body: Vazirmatn, 'Tel Story', 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman',
+		serif;
+	--font-accent-serif: 'Tel Story', Vazirmatn, 'Iowan Old Style', 'Palatino Linotype',
+		'Times New Roman', serif;
+	--font-mono: ui-monospace, Vazirmatn, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 html.dark .shiki span {
   color: var(--shiki-dark) !important;
   background-color: var(--shiki-dark-bg) !important;
@@ -29,7 +68,7 @@ body {
 }
 
 .main-wrap {
-	max-width: 700px;
+	max-width: 732px;
 	margin: 0 auto;
 	padding: 1.1rem 1.35rem 2.5rem;
 	min-height: 100dvh;
@@ -70,6 +109,19 @@ body {
 	align-items: stretch;
 	flex: 1;
 	min-height: 0;
+}
+
+/* Bidi isolated from `article` / `.editor` chrome so per-block plaintext works with an LTR title. */
+.editor-body {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+	align-items: stretch;
+}
+
+.article-body {
+	display: block;
 }
 
 .editor-masthead {
@@ -136,10 +188,16 @@ body {
 	border-color: #16a34a;
 }
 
+:root:not(.dark) .mode-toggle.is-on {
+	color: var(--ui-text-highlighted);
+	background: rgba(237, 111, 92, 0.12);
+	border-color: rgba(237, 111, 92, 0.45);
+}
+
 /* Match `.article h1` on the post page */
 .t-title-field [data-slot='base'],
 .t-title-field input {
-	font-family: var(--font-magazine) !important;
+	font-family: var(--font-display) !important;
 	font-size: 1.9rem !important;
 	line-height: 1.2 !important;
 	font-weight: 700 !important;
@@ -148,18 +206,31 @@ body {
 	unicode-bidi: plaintext;
 }
 
+:root:not(.dark) .t-title-field [data-slot='base'],
+:root:not(.dark) .t-title-field input {
+	font-weight: 800 !important;
+	letter-spacing: -0.028em;
+}
+
+:root:not(.dark) .article h1 em,
+:root:not(.dark) .t-title-field em {
+	font-family: var(--font-accent-serif);
+	font-style: italic;
+	font-weight: 500;
+	letter-spacing: -0.018em;
+}
+
 /* Match `.article .byline` on the post page */
 .t-author-field [data-slot='base'],
 .t-author-field input {
-	font-family: var(--font-magazine) !important;
+	font-family: var(--font-body) !important;
 	font-size: 0.92rem !important;
 	line-height: 1.45 !important;
 	color: var(--ui-text-muted);
 	unicode-bidi: plaintext;
 }
 
-/* Body: do not use unicode-bidi: plaintext here — it makes each line pick its own
-   direction and breaks RTL alignment, caret, and “start” edge. */
+/* Body: block-level `unicode-bidi: plaintext` lives under `.editor` / `.article .prose` below. */
 .t-body-field {
 	display: flex;
 	flex-direction: column;
@@ -170,28 +241,70 @@ body {
 .t-body-field .ProseMirror,
 .raw-markdown,
 .prose {
-	font-family: var(--font-magazine);
+	font-family: var(--font-body) !important;
 	font-size: 1.125rem;
 	line-height: 1.8;
 	text-align: start;
-	unicode-bidi: embed;
 }
 
-/* Stronger: when the editor is RTL/LTR, match document direction (TipTap + :dir on .editor). */
-[dir='rtl'] .t-body-field .ProseMirror,
-[dir='rtl'] .raw-markdown,
-[dir='rtl'] .prose {
-	direction: rtl;
+:root:not(.dark) .t-body-field .ProseMirror,
+:root:not(.dark) .raw-markdown,
+:root:not(.dark) .prose {
+	line-height: 1.55;
+}
+
+:root:not(.dark) .article :where(pre, code, kbd, samp),
+:root:not(.dark) .t-body-field :where(pre, code, kbd, samp),
+:root:not(.dark) .raw-markdown {
+	font-family: var(--font-mono);
+}
+
+/*
+ * Body direction — auto: TipTap sets each block’s `dir` (see `TelAutoDirBlocks`).
+ * Manual RTL/LTR: whole body forced via TipTap + `.editor--body-force-*`.
+ */
+.editor:not(.editor--body-force-rtl):not(.editor--body-force-ltr) .t-body-field .ProseMirror :where(
+	p,
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6,
+	li,
+	blockquote
+) {
 	text-align: start;
-	unicode-bidi: embed;
 }
 
-[dir='ltr'] .t-body-field .ProseMirror,
-[dir='ltr'] .raw-markdown,
-[dir='ltr'] .prose {
+.editor--body-force-rtl .t-body-field .ProseMirror :where(p, h1, h2, h3, h4, h5, h6, li, blockquote) {
+	/*direction: rtl;*/
+	unicode-bidi: embed;
+	text-align: start;
+}
+
+.editor--body-force-ltr .t-body-field .ProseMirror :where(p, h1, h2, h3, h4, h5, h6, li, blockquote) {
+	/*direction: ltr;*/
+	unicode-bidi: embed;
+	text-align: start;
+}
+
+.editor .t-body-field .ProseMirror pre {
 	direction: ltr;
+	unicode-bidi: isolate;
 	text-align: start;
-	unicode-bidi: embed;
+}
+
+/* Published article: same per-block behavior (title still sets article[dir] for chrome). */
+.article .prose :where(p, h1, h2, h3, h4, h5, h6, li, blockquote) {
+	unicode-bidi: plaintext;
+	text-align: start;
+}
+
+.article .prose pre {
+	direction: ltr;
+	unicode-bidi: isolate;
+	text-align: start;
 }
 
 /* Keep body placeholder/content aligned with title/author start */
@@ -223,6 +336,20 @@ body {
 	resize: none;
 }
 
+.editor:not(.editor--body-force-rtl):not(.editor--body-force-ltr) .raw-markdown {
+	unicode-bidi: plaintext;
+}
+
+.editor--body-force-rtl .raw-markdown {
+	direction: rtl;
+	unicode-bidi: embed;
+}
+
+.editor--body-force-ltr .raw-markdown {
+	direction: ltr;
+	unicode-bidi: embed;
+}
+
 .prose img,
 .t-body-field .ProseMirror img {
 	max-width: 100%;
@@ -231,7 +358,7 @@ body {
 
 .article h1 {
 	margin: 0 0 var(--space-title-author);
-	font-family: var(--font-magazine);
+	font-family: var(--font-display);
 	font-size: 1.9rem;
 	line-height: 1.2;
 	font-weight: 700;
@@ -239,14 +366,31 @@ body {
 	color: var(--ui-text-highlighted);
 }
 
+:root:not(.dark) .article h1 {
+	font-weight: 800;
+	letter-spacing: -0.028em;
+}
+
 [dir='rtl'] .t-title-field,
 [dir='rtl'] .article h1 {
 	letter-spacing: 0;
 }
 
+[dir='rtl'] .t-title-field [data-slot='base'],
+[dir='rtl'] .t-title-field input {
+	letter-spacing: 0 !important;
+}
+
+/* Explicit Persian/Arabic headline font; Latin still maps to Inter / Inter Tight via `var(--font-display)`. */
+[dir='rtl'] .article h1,
+[dir='rtl'] .t-title-field [data-slot='base'],
+[dir='rtl'] .t-title-field input {
+	font-family: Vazirmatn, var(--font-display) !important;
+}
+
 .article .byline {
 	margin: 0 0 var(--space-author-content);
-	font-family: var(--font-magazine);
+	font-family: var(--font-body);
 	font-size: 0.92rem;
 	line-height: 1.45;
 	color: var(--ui-text-muted);
