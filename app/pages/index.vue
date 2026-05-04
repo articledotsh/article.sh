@@ -131,8 +131,11 @@ function isDirState(value: unknown): value is DocumentDirState {
 	return v.mode === 'manual' && (v.value === 'ltr' || v.value === 'rtl')
 }
 
+/** After publish we clear storage and must not run `saveDraft` on unmount (would restore the draft). */
+let suppressDraftSaveOnUnmount = false
+
 function saveDraft() {
-	if (!import.meta.client) return
+	if (!import.meta.client || suppressDraftSaveOnUnmount) return
 	const payload: EditorDraft = {
 		title: title.value,
 		author: author.value,
@@ -141,6 +144,15 @@ function saveDraft() {
 		isMarkdownMode: isMarkdownMode.value,
 	}
 	localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload))
+}
+
+function clearStoredDraft() {
+	if (!import.meta.client) return
+	if (saveDraftTimer) {
+		clearTimeout(saveDraftTimer)
+		saveDraftTimer = null
+	}
+	localStorage.removeItem(DRAFT_STORAGE_KEY)
 }
 
 let saveDraftTimer: ReturnType<typeof setTimeout> | null = null
@@ -173,7 +185,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
 	if (saveDraftTimer) clearTimeout(saveDraftTimer)
-	saveDraft()
+	if (!suppressDraftSaveOnUnmount) saveDraft()
 })
 
 watch(title, (t) => {
@@ -321,6 +333,8 @@ async function publish() {
 				body: body.value,
 			},
 		})
+		suppressDraftSaveOnUnmount = true
+		clearStoredDraft()
 		await navigateTo(json.url || `/${json.postPath || json.slug}`)
 	} catch (error: unknown) {
 		publishError.value =

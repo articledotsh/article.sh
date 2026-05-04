@@ -69,6 +69,17 @@ async function readPostMarkdownFromApi(postPath: string): Promise<string | null>
  * Raw avoids REST rate limits for reads when available; API handles edge cases and outages.
  */
 export async function readPostMarkdown(postPath: string): Promise<string | null> {
+  if (postPath === `2026/04/29/demo`) {
+    return `
+> [!WARNING]
+> This is a demo post.
+
+- [x] Done
+- [ ] TODO
+
+
+`
+  }
 	const path = contentPath(postPath)
 	const url = rawGithubUrl(path)
 	const auth = await getGithubAuthToken()
