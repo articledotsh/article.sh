@@ -396,12 +396,14 @@ function toggleRtlMode() {
 
 			<div class="editor-masthead-actions">
 				<UButton
+					color="neutral"
+					variant="solid"
 					class="editor-publish !w-full"
 					:disabled="!canPublish || isPublishing"
 					:loading="isPublishing"
 					block
 					:ui="{
-						base: 'bg-[#ed6f5c] text-white hover:bg-[#e25e4a] shadow-[0_14px_26px_-16px_#ed6f5c] dark:bg-white dark:text-neutral-950 dark:hover:bg-white/90 dark:shadow-none',
+						base: '!bg-black !text-white hover:!bg-neutral-800 shadow-none dark:!bg-white dark:!text-neutral-950 dark:hover:!bg-neutral-200',
 					}"
 					@click="publish"
 				>

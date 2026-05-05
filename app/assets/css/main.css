@@ -22,14 +22,15 @@
 	--font-accent-serif: 'Playfair Display', Vazirmatn, 'Times New Roman', Georgia, serif;
 	--font-mono: 'JetBrains Mono', Vazirmatn, 'SF Mono', Menlo, ui-monospace, monospace;
 
-	--ui-text-dimmed: #8b8676;
-	--ui-text-muted: #5a5448;
-	--ui-text-toned: #3d392f;
-	--ui-text: #2a2620;
-	--ui-text-highlighted: #15140f;
-	--ui-text-inverted: #fffefd;
+	--ui-text-dimmed: #6b7280;
+	--ui-text-muted: #4b5563;
+	--ui-text-toned: #374151;
+	--ui-text: #111111;
+	--ui-text-highlighted: #000000;
+	--ui-text-inverted: #ffffff;
 
-	--ui-bg: #efe7d2;
+	/* Page / body: keep warm cream (Open Design); typography tokens stay neutral above. */
+	/*--ui-bg: #efe7d2;*/
 	--ui-bg-muted: #ece4cf;
 	--ui-bg-elevated: #f7f1de;
 	--ui-bg-accented: #ddd2b6;
@@ -91,7 +92,8 @@ body {
 	min-height: 1.9rem;
 	box-sizing: border-box;
 	border-radius: 9999px;
-	background: color-mix(in srgb, var(--ui-bg-elevated) 85%, transparent);
+	background: #efefef;
+	border: 1px solid #d8d8d8;
 	backdrop-filter: blur(6px);
 }
 
@@ -100,6 +102,11 @@ body {
 	display: flex;
 	align-items: center;
 	justify-content: center;
+}
+
+:root.dark .theme-toggle-fixed {
+	background: #2f2f2f;
+	border-color: #4a4a4a;
 }
 
 .editor {
@@ -157,6 +164,14 @@ body {
 	min-width: 5.5rem;
 }
 
+/* Nuxt UI button base can drift vertically with custom typography; force true centering. */
+.editor-publish,
+.editor-publish[data-slot='base'] {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+}
+
 .publish-error {
 	font-size: 0.72rem;
 	line-height: 1.2;
@@ -177,21 +192,33 @@ body {
 	letter-spacing: 0.06em;
 	line-height: 1.15;
 	border-radius: 0.2rem;
-	border: 1px solid var(--ui-border);
-	color: var(--ui-text-dimmed);
-	background: var(--ui-bg-elevated, var(--ui-bg));
+	border: 1px solid #d2d2d2;
+	color: #6f6f6f;
+	background: #f0f0f0;
 }
 
 .mode-toggle.is-on {
-	color: #0f5132;
-	background: #dcfce7;
-	border-color: #16a34a;
+	color: #ffffff;
+	background: #8a8a8a;
+	border-color: #8a8a8a;
+}
+
+:root.dark .mode-toggle {
+	border-color: #4a4a4a;
+	color: #bcbcbc;
+	background: #2f2f2f;
+}
+
+:root.dark .mode-toggle.is-on {
+	color: #ffffff;
+	background: #555555;
+	border-color: #555555;
 }
 
 :root:not(.dark) .mode-toggle.is-on {
-	color: var(--ui-text-highlighted);
-	background: rgba(237, 111, 92, 0.12);
-	border-color: rgba(237, 111, 92, 0.45);
+	color: #ffffff;
+	background: #8a8a8a;
+	border-color: #8a8a8a;
 }
 
 /* Match `.article h1` on the post page */
