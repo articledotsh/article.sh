@@ -57,12 +57,6 @@ Or:
 curl https://article.sh/2026/04/29/meet-article-sh.json
 ```
 
-Legacy compatibility:
-
-```bash
-curl https://article.sh/api/posts/2026/04/29/meet-article-sh
-```
-
 ## Publish Mode
 
 Create a post with one request:

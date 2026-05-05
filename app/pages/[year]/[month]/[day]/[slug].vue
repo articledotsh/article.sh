@@ -48,7 +48,7 @@ const { data: tree } = await useAsyncData(
 
 const when = computed(() => {
 	if (!tree.value?.frontmatter?.createdAt) return ''
-	return new Date(tree.value.frontmatter.createdAt).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })
+	return new Date(tree.value.frontmatter.createdAt).toLocaleString(undefined, { dateStyle: 'long' })
 })
 const rawTitle = computed(() => tree.value?.frontmatter?.title || tree.value?.meta?.title || '')
 const rawDescription = computed(() => tree.value?.frontmatter?.description || tree.value?.meta?.description || '')

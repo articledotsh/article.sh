@@ -369,15 +369,15 @@ function toggleRtlMode() {
 
 <template>
 	<div
-		class="editor"
+		class="editor relative flex min-h-0 flex-1 flex-col items-stretch"
 		:dir="docDir"
 		:class="{
 			'editor--body-force-rtl': documentDir.mode === 'manual' && docDir === 'rtl',
 			'editor--body-force-ltr': documentDir.mode === 'manual' && docDir === 'ltr',
 		}"
 	>
-		<div class="editor-masthead px-8">
-			<div class="editor-masthead-main">
+		<div class="mb-[var(--space-author-content)] flex items-start gap-2.5 px-8">
+			<div class="flex min-w-0 flex-1 flex-col items-stretch gap-[var(--space-title-author)] self-stretch">
 				<UInput
 					v-model="title"
 					class="t-title-field"
@@ -394,32 +394,58 @@ function toggleRtlMode() {
 				/>
 			</div>
 
-			<div class="editor-masthead-actions">
+			<div class="flex min-w-[5.5rem] flex-col gap-1.5">
 				<UButton
 					color="neutral"
 					variant="solid"
-					class="editor-publish !w-full"
+					class="!w-full"
 					:disabled="!canPublish || isPublishing"
 					:loading="isPublishing"
 					block
 					:ui="{
-						base: '!bg-black !text-white hover:!bg-neutral-800 shadow-none dark:!bg-white dark:!text-neutral-950 dark:hover:!bg-neutral-200',
+						base: 'inline-flex items-center justify-center !bg-black !text-white hover:!bg-neutral-800 shadow-none dark:!bg-white dark:!text-neutral-950 dark:hover:!bg-neutral-200',
 					}"
 					@click="publish"
 				>
 					PUBLISH
 				</UButton>
-				<p v-if="publishError" class="publish-error">{{ publishError }}</p>
-				<div class="editor-toggle-row">
-					<button class="mode-toggle" :class="{ 'is-on': isRtlMode }" @click="toggleRtlMode">RTL</button>
-					<button class="mode-toggle" :class="{ 'is-on': isMarkdownMode }" @click="isMarkdownMode = !isMarkdownMode">MD</button>
+				<p v-if="publishError" class="text-[0.72rem] leading-[1.2] text-error">{{ publishError }}</p>
+				<div class="grid grid-cols-2 gap-1.5">
+					<UButton
+						color="neutral"
+						variant="solid"
+						size="xs"
+						class="justify-center rounded-[0.2rem] border-0 text-[0.6rem] font-extrabold tracking-[0.06em] shadow-none"
+						:class="
+							isRtlMode
+								? 'bg-neutral-500 text-white hover:bg-neutral-500 dark:bg-neutral-500'
+								: 'bg-neutral-100 text-neutral-500 hover:bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+						"
+						@click="toggleRtlMode"
+					>
+						RTL
+					</UButton>
+					<UButton
+						color="neutral"
+						variant="solid"
+						size="xs"
+						class="justify-center rounded-[0.2rem] border-0 text-[0.6rem] font-extrabold tracking-[0.06em] shadow-none"
+						:class="
+							isMarkdownMode
+								? 'bg-neutral-500 text-white hover:bg-neutral-500 dark:bg-neutral-500'
+								: 'bg-neutral-100 text-neutral-500 hover:bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800'
+						"
+						@click="isMarkdownMode = !isMarkdownMode"
+					>
+						MD
+					</UButton>
 				</div>
 			</div>
 		</div>
 
 		<!-- `dir` isolated from masthead: LTR title must not force the TipTap root to LTR or mixed paragraphs break. -->
 		<div
-			class="editor-body"
+			class="editor-body flex min-h-0 flex-1 flex-col items-stretch"
 			dir="auto"
 		>
 			<UEditor

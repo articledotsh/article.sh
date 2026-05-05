@@ -29,11 +29,8 @@
 	--ui-text-highlighted: #000000;
 	--ui-text-inverted: #ffffff;
 
-	/* Page / body: keep warm cream (Open Design); typography tokens stay neutral above. */
-	/*--ui-bg: #efe7d2;*/
-	--ui-bg-muted: #ece4cf;
-	--ui-bg-elevated: #f7f1de;
-	--ui-bg-accented: #ddd2b6;
+	/* Light mode page background */
+	--ui-bg: #ffffff;
 	--ui-bg-inverted: #15140f;
 
 	--ui-border: rgba(21, 20, 15, 0.16);
@@ -68,158 +65,6 @@ body {
 	color: var(--ui-text);
 }
 
-.main-wrap {
-	max-width: 732px;
-	margin: 0 auto;
-	padding: 1.1rem 1.35rem 2.5rem;
-	min-height: 100dvh;
-	display: flex;
-	flex-direction: column;
-}
-
-.theme-toggle-fixed {
-	position: fixed;
-	top: 0.7rem;
-	right: 0.7rem;
-	z-index: 60;
-	/* Nuxt UI buttons default to flex-start; icon-only looks off-center without this */
-	display: inline-flex !important;
-	align-items: center !important;
-	justify-content: center !important;
-	width: 1.9rem;
-	height: 1.9rem;
-	min-width: 1.9rem;
-	min-height: 1.9rem;
-	box-sizing: border-box;
-	border-radius: 9999px;
-	background: #efefef;
-	border: 1px solid #d8d8d8;
-	backdrop-filter: blur(6px);
-}
-
-.theme-toggle-fixed [data-slot='leadingIcon'],
-.theme-toggle-fixed [data-slot='trailingIcon'] {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-:root.dark .theme-toggle-fixed {
-	background: #2f2f2f;
-	border-color: #4a4a4a;
-}
-
-.editor {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	align-items: stretch;
-	flex: 1;
-	min-height: 0;
-}
-
-/* Bidi isolated from `article` / `.editor` chrome so per-block plaintext works with an LTR title. */
-.editor-body {
-	display: flex;
-	flex-direction: column;
-	flex: 1;
-	min-height: 0;
-	align-items: stretch;
-}
-
-.article-body {
-	display: block;
-}
-
-.editor-masthead {
-	display: flex;
-	gap: 0.6rem;
-	align-items: flex-start;
-	margin-bottom: var(--space-author-content);
-}
-
-/* Stack title + name; in RTL, inline-style inputs can otherwise sit on one row. */
-.editor-masthead-main {
-	display: flex;
-	flex-direction: column;
-	align-items: stretch;
-	align-self: stretch;
-	gap: var(--space-title-author);
-	flex: 1;
-	min-width: 0;
-}
-
-.editor-masthead-main .t-title-field,
-.editor-masthead-main .t-author-field {
-	display: block;
-	width: 100%;
-	max-width: 100%;
-	box-sizing: border-box;
-}
-
-.editor-masthead-actions {
-	display: flex;
-	flex-direction: column;
-	gap: 0.4rem;
-	min-width: 5.5rem;
-}
-
-/* Nuxt UI button base can drift vertically with custom typography; force true centering. */
-.editor-publish,
-.editor-publish[data-slot='base'] {
-	display: inline-flex !important;
-	align-items: center !important;
-	justify-content: center !important;
-}
-
-.publish-error {
-	font-size: 0.72rem;
-	line-height: 1.2;
-	color: var(--ui-error);
-}
-
-.editor-toggle-row {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 0.35rem;
-}
-
-.mode-toggle {
-	width: 100%;
-	padding: 0.2rem 0.35rem;
-	font-size: 0.6rem;
-	font-weight: 800;
-	letter-spacing: 0.06em;
-	line-height: 1.15;
-	border-radius: 0.2rem;
-	border: 1px solid #d2d2d2;
-	color: #6f6f6f;
-	background: #f0f0f0;
-}
-
-.mode-toggle.is-on {
-	color: #ffffff;
-	background: #8a8a8a;
-	border-color: #8a8a8a;
-}
-
-:root.dark .mode-toggle {
-	border-color: #4a4a4a;
-	color: #bcbcbc;
-	background: #2f2f2f;
-}
-
-:root.dark .mode-toggle.is-on {
-	color: #ffffff;
-	background: #555555;
-	border-color: #555555;
-}
-
-:root:not(.dark) .mode-toggle.is-on {
-	color: #ffffff;
-	background: #8a8a8a;
-	border-color: #8a8a8a;
-}
 
 /* Match `.article h1` on the post page */
 .t-title-field [data-slot='base'],
@@ -284,6 +129,20 @@ body {
 :root:not(.dark) .t-body-field :where(pre, code, kbd, samp),
 :root:not(.dark) .raw-markdown {
 	font-family: var(--font-mono);
+}
+
+/* Light mode code backgrounds */
+:root:not(.dark) .article .prose pre,
+:root:not(.dark) .t-body-field .ProseMirror pre {
+	background: #f7f7f7 !important;
+	border: 1px solid #e5e7eb;
+}
+
+:root:not(.dark) .article .prose :not(pre) > code,
+:root:not(.dark) .t-body-field .ProseMirror :not(pre) > code {
+	background: #f3f4f6;
+	border-radius: 0.25rem;
+	padding: 0.1rem 0.3rem;
 }
 
 /*

@@ -41,7 +41,7 @@ export async function createPostFromInput(payload: CreatePostInput) {
 		const slug = postPath.split('/').pop() || postPath
 		try {
 			await writePostMarkdown({ postPath, markdown: buildMarkdown({ title, author, body, createdAt }) })
-			return { slug, postPath, url: `/${postPath}` }
+			return { slug, postPath, url: `https://article.sh/${postPath}` }
 		} catch (error: unknown) {
 			if (
 				typeof error === 'object' &&
