@@ -13,28 +13,28 @@ function toggleColorMode() {
 <template>
 	<UApp>
 		<div class="flex min-h-dvh flex-col">
-			<header class="sticky top-0 z-50 w-full bg-[var(--ui-bg)] text-[var(--ui-text)]">
+			<header class="sticky top-0 z-50 w-full bg-default text-default">
 				<div
 					class="mx-auto flex h-8 max-w-[732px] items-center justify-between gap-3 px-5 md:h-7 md:px-6"
 				>
 					<nav
-						class="flex min-w-0 flex-wrap items-center gap-x-2 text-[11px] leading-tight md:text-[12px] md:leading-none [font-family:var(--font-ui)]"
+						class="flex min-w-0 flex-wrap items-center gap-x-2 text-[11px] leading-tight md:text-[12px] md:leading-none font-[(--font-ui)]"
 						aria-label="Primary"
 					>
 						<NuxtLink
 							to="/"
-							class="shrink-0 font-semibold text-[var(--ui-text-highlighted)] hover:underline"
+							class="shrink-0 font-semibold text-highlighted hover:underline"
 						>
 							Article.sh
 						</NuxtLink>
-						<span class="shrink-0 text-[var(--ui-text-dimmed)]" aria-hidden="true">|</span>
-						<NuxtLink to="/" class="shrink-0 text-[var(--ui-text-toned)] hover:underline">
+						<span class="shrink-0 text-dimmed" aria-hidden="true">|</span>
+						<NuxtLink to="/" class="shrink-0 text-toned hover:underline">
 							Write
 						</NuxtLink>
 					</nav>
 					<ClientOnly>
 						<UButton
-							class="inline-flex h-7 w-7 shrink-0 items-center justify-center !rounded-sm border-0 !bg-transparent !text-[var(--ui-text)] shadow-none hover:!bg-[var(--ui-border-muted)]"
+							class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm! border-0 bg-transparent! text-default! shadow-none hover:bg-(--ui-border-muted)!"
 							:icon="colorModeIcon"
 							color="neutral"
 							variant="ghost"

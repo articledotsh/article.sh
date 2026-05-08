@@ -112,12 +112,12 @@ useHead({
 	<article v-if="tree" class="article" :dir="postDir">
 		<header>
 			<h1
-				class="mx-0 mt-0 mb-[var(--space-title-author)] font-[var(--font-display)] text-[4rem] leading-none font-extrabold tracking-[-0.028em] text-[var(--ui-text-highlighted)] dark:font-bold dark:tracking-[0.01em] rtl:!tracking-normal rtl:![font-family:Vazirmatn,var(--font-display)]"
+				class="mx-0 mt-0 mb-(--space-title-author) text-[4rem] leading-none font-extrabold tracking-[-0.028em] text-highlighted dark:font-bold dark:tracking-[0.01em] rtl:tracking-normal! rtl:font-[Vazirmatn,(--font-display)]!"
 			>
 				{{ rawTitle }}
 			</h1>
 			<p
-				class="mx-0 mt-0 mb-[var(--space-author-content)] font-[var(--font-body)] text-[0.92rem] leading-[1.45] text-[var(--ui-text-muted)]"
+				class="mx-0 mt-0 mb-(--space-author-content) font-(--font-body) text-[0.92rem] leading-[1.45] text-muted"
 			>
 				{{ author }}<span v-if="when"> · {{ when }}</span>
 			</p>
@@ -128,7 +128,7 @@ useHead({
 			</div>
 		</div>
 	</article>
-	<div v-else class="py-12 text-center text-[var(--ui-text-muted)]">
+	<div v-else class="py-12 text-center text-muted">
 		<p>Not found.</p>
 	</div>
 </template>

@@ -28,7 +28,7 @@ async function gh(path: string, init: RequestInit = {}) {
 			Authorization: `Bearer ${auth}`,
 			Accept: 'application/vnd.github+json',
 			'User-Agent': 'article.sh',
-			...(init.headers || {}),
+			...init.headers,
 		},
 	})
 }

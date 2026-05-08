@@ -6,6 +6,8 @@
 		"dev": "nuxt dev",
 		"build": "nuxt build",
 		"preview": "nuxt preview",
+		"lint": "oxlint .",
+		"lint:fix": "oxlint . --fix",
 		"articles:sync": "tsx scripts/sync-articles-to-github.ts",
 		"articles:sync:dry": "tsx scripts/sync-articles-to-github.ts --dry-run",
 		"articles:commit": "./scripts/commit-articles-repo.sh"
@@ -29,6 +31,7 @@
 		"@types/node": "^25.6.2",
 		"@vitejs/plugin-vue": "^6.0.6",
 		"nuxt-og-image": "^6.5.0",
+		"oxlint": "^1.63.0",
 		"typescript": "^6.0.3",
 		"vue-tsc": "^3.2.8"
 	}

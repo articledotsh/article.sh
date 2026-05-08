@@ -376,21 +376,21 @@ function toggleRtlMode() {
 			'editor--body-force-ltr': documentDir.mode === 'manual' && docDir === 'ltr',
 		}"
 	>
-		<div class="mb-[var(--space-author-content)] flex items-start gap-2.5">
-			<div class="flex min-w-0 flex-1 flex-col items-stretch gap-[var(--space-title-author)] self-stretch">
+		<div class="mb-(--space-author-content) flex items-start gap-2.5">
+			<div class="flex min-w-0 flex-1 flex-col items-stretch gap-(--space-title-author) self-stretch">
 				<UInput
 					v-model="title"
 					class="t-title-field"
 					placeholder="Title"
 					variant="none"
-					:ui="{ base: '!p-0' }"
+					:ui="{ base: 'p-0!' }"
 				/>
 				<UInput
 					v-model="author"
 					class="t-author-field"
 					placeholder="Your name"
 					variant="none"
-					:ui="{ base: '!p-0' }"
+					:ui="{ base: 'p-0!' }"
 				/>
 			</div>
 
@@ -403,7 +403,7 @@ function toggleRtlMode() {
 					:loading="isPublishing"
 					block
 					:ui="{
-						base: 'inline-flex items-center justify-center !bg-black !text-white hover:!bg-neutral-800 shadow-none dark:!bg-white dark:!text-neutral-950 dark:hover:!bg-neutral-200',
+						base: 'inline-flex items-center justify-center bg-black! text-white! hover:bg-neutral-800! shadow-none dark:bg-white! dark:text-neutral-950! dark:hover:bg-neutral-200!',
 					}"
 					@click="publish"
 				>
