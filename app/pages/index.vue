@@ -350,7 +350,7 @@ async function publish() {
 		})
 		suppressDraftSaveOnUnmount = true
 		clearStoredDraft()
-		await navigateTo(json.url || `/${json.postPath || json.slug}`)
+		await navigateTo(json.url || `/${json.postPath || json.slug}`, { external: true })
 	} catch (error: unknown) {
 		publishError.value =
 			error instanceof Error ? error.message : 'Publish failed. Check server logs and GitHub env vars.'

@@ -34,7 +34,9 @@ const plugins = [
       dark: githubDark,
     }
   }),
-  headings(),
+  headings({
+    descriptionTag: 'blockquote'
+  }),
 ]
 
 const { data: tree } = await useAsyncData(
@@ -60,17 +62,7 @@ const origin = computed(() => String(site.url || 'https://article.sh').replace(/
 
 const pageTitle = computed(() => {
 	const t = rawTitle.value.trim()
-	return t ? `${t} · Article.sh` : 'Article · Article.sh'
-})
-
-const pageDescription = computed(() => {
-	const d = rawDescription.value.trim()
-	if (d) return d
-	const t = rawTitle.value.trim()
-	const a = author.value.trim()
-	if (t && a) return `${t} — ${a}. Published on Article.sh`
-	if (t) return `${t}. Published on Article.sh`
-	return 'Article published on Article.sh'
+	return t ? `${t}` : 'Article'
 })
 
 const canonicalUrl = computed(() => `${origin.value}${route.path.split('?')[0]}`)
@@ -86,11 +78,11 @@ const colorMode = useColorMode()
 
 useSeoMeta({
 	title: pageTitle,
-	description: pageDescription,
+	description: rawDescription,
 	author: () => author.value || undefined,
 	robots: () => (tree.value ? 'index,follow' : 'noindex,nofollow'),
 	ogTitle: pageTitle,
-	ogDescription: pageDescription,
+	ogDescription: rawDescription,
 	ogUrl: canonicalUrl,
 	ogType: 'article',
 	ogSiteName: 'Article.sh',
@@ -98,15 +90,17 @@ useSeoMeta({
 	articlePublishedTime: () => isoPublished.value || undefined,
 	twitterCard: 'summary_large_image',
 	twitterTitle: pageTitle,
-	twitterDescription: pageDescription,
+	twitterDescription: rawDescription,
 })
 
 defineOgImage('BlogPost', {
 	colorMode: () => (colorMode.value === 'dark' ? 'dark' : 'light'),
-	title: () => rawTitle.value.trim() || 'Article.sh',
+  title: () => rawTitle.value.trim() || 'Article.sh',
+	description: rawDescription,
 	author: () => author.value,
 	date: () => when.value,
 	category: 'Article.sh',
+	tree: tree
 })
 
 useHead({
@@ -117,7 +111,7 @@ useHead({
 <template>
 	<article v-if="tree" class="article" :dir="postDir">
 		<header>
-			<h1>{{ rawTitle }}</h1>
+			<h1 class="text-4xl">{{ rawTitle }}</h1>
 			<p class="byline">{{ author }}<span v-if="when"> · {{ when }}</span></p>
 		</header>
 		<div class="article-body" dir="auto">
