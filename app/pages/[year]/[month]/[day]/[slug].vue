@@ -111,16 +111,24 @@ useHead({
 <template>
 	<article v-if="tree" class="article" :dir="postDir">
 		<header>
-			<h1 class="text-4xl">{{ rawTitle }}</h1>
-			<p class="byline">{{ author }}<span v-if="when"> · {{ when }}</span></p>
+			<h1
+				class="mx-0 mt-0 mb-[var(--space-title-author)] font-[var(--font-display)] text-[4rem] leading-none font-extrabold tracking-[-0.028em] text-[var(--ui-text-highlighted)] dark:font-bold dark:tracking-[0.01em] rtl:!tracking-normal rtl:![font-family:Vazirmatn,var(--font-display)]"
+			>
+				{{ rawTitle }}
+			</h1>
+			<p
+				class="mx-0 mt-0 mb-[var(--space-author-content)] font-[var(--font-body)] text-[0.92rem] leading-[1.45] text-[var(--ui-text-muted)]"
+			>
+				{{ author }}<span v-if="when"> · {{ when }}</span>
+			</p>
 		</header>
-		<div class="article-body" dir="auto">
+		<div class="article-body min-h-0 min-w-0" dir="auto">
 			<div class="prose">
 				<ComarkRenderer :tree="tree" />
 			</div>
 		</div>
 	</article>
-	<div v-else class="not-found">
+	<div v-else class="p-8 text-center text-[var(--ui-text-muted)]">
 		<p>Not found.</p>
 	</div>
 </template>

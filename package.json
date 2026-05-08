@@ -12,34 +12,24 @@
 	},
 	"dependencies": {
 		"@comark/vue": "^0.3.1",
-		"@iconify-json/lucide": "^1.2.104",
+		"@iconify-json/lucide": "^1.2.105",
 		"@nuxt/ui": "^4.7.1",
 		"@shikijs/themes": "^4.0.2",
 		"@takumi-rs/core": "^1.1.2",
 		"@tiptap/core": "3.22.5",
 		"@vercel/analytics": "^2.0.1",
-		"comark": "^0.3.1",
-		"markdown-it": "^14.1.1",
-		"markdown-it-front-matter": "^0.2.4",
-		"nanoid": "^5.1.9",
-		"nuxt": "^4.4.2",
-		"pinia": "^3.0.4",
-		"rate-limiter-flexible": "^11.0.1",
+		"comark": "^0.3.2",
+		"nanoid": "^5.1.11",
+		"nuxt": "^4.4.4",
+		"rate-limiter-flexible": "^11.1.0",
 		"shiki": "^4.0.2",
-		"slugify": "^1.6.9",
-		"vue": "^3.5.33",
-		"vue-router": "^5.0.6"
+		"slugify": "^1.6.9"
 	},
 	"devDependencies": {
-		"@types/node": "^25.6.0",
+		"@types/node": "^25.6.2",
 		"@vitejs/plugin-vue": "^6.0.6",
-		"@vue/tsconfig": "^0.9.1",
-		"dotenv": "^17.4.2",
-		"nuxt-og-image": "^6.4.8",
-		"png-to-ico": "^3.0.1",
-		"tsx": "^4.21.0",
+		"nuxt-og-image": "^6.5.0",
 		"typescript": "^6.0.3",
-		"vite": "^8.0.10",
-		"vue-tsc": "^3.2.7"
+		"vue-tsc": "^3.2.8"
 	}
 }
