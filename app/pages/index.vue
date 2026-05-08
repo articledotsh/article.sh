@@ -376,7 +376,7 @@ function toggleRtlMode() {
 			'editor--body-force-ltr': documentDir.mode === 'manual' && docDir === 'ltr',
 		}"
 	>
-		<div class="mb-[var(--space-author-content)] flex items-start gap-2.5 px-8">
+		<div class="mb-[var(--space-author-content)] flex items-start gap-2.5">
 			<div class="flex min-w-0 flex-1 flex-col items-stretch gap-[var(--space-title-author)] self-stretch">
 				<UInput
 					v-model="title"
@@ -394,11 +394,11 @@ function toggleRtlMode() {
 				/>
 			</div>
 
-			<div class="flex min-w-[5.5rem] flex-col gap-1.5">
+			<div class="flex min-w-22 flex-col gap-1.5">
 				<UButton
 					color="neutral"
 					variant="solid"
-					class="!w-full"
+					class="w-full!"
 					:disabled="!canPublish || isPublishing"
 					:loading="isPublishing"
 					block
@@ -464,7 +464,7 @@ function toggleRtlMode() {
 				}"
 				:handlers="editorImageHandlers"
 				:mention="false"
-				:ui="{ base: 'px-8!' }"
+				:ui="{ base: 'px-0!' }"
 			>
 				<UEditorDragHandle
 					v-if="editor"
@@ -486,7 +486,7 @@ function toggleRtlMode() {
 			<textarea
 				v-else
 				v-model="body"
-				class="raw-markdown"
+				class="raw-markdown box-border w-full px-0"
 				dir="auto"
 				placeholder="Write raw markdown..."
 				spellcheck="false"

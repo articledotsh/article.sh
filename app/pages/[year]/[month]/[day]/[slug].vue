@@ -128,7 +128,7 @@ useHead({
 			</div>
 		</div>
 	</article>
-	<div v-else class="p-8 text-center text-[var(--ui-text-muted)]">
+	<div v-else class="py-12 text-center text-[var(--ui-text-muted)]">
 		<p>Not found.</p>
 	</div>
 </template>
