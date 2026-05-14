@@ -124,7 +124,7 @@ useHead({
 		</header>
 		<div class="article-body min-h-0 min-w-0" dir="auto">
 			<div class="prose">
-				<ComarkRenderer :tree="tree" />
+				<Renderer :tree="tree" />
 			</div>
 		</div>
 	</article>
