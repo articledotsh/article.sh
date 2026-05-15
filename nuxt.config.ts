@@ -26,7 +26,10 @@ export default defineNuxtConfig({
 	},
 	ui: {
 		prose: true,
-	},
+  },
+  build: {
+    transpile: ['@comark/vue'],
+  },
 	vite: {
 		resolve: {
 			dedupe: [

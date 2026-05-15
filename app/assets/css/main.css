@@ -187,7 +187,7 @@ body {
 	text-align: start;
 }
 
-.article .prose pre {
+.article .prose pre, .article .prose .math {
 	direction: ltr;
 	unicode-bidi: isolate;
 	text-align: start;

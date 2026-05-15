@@ -8,6 +8,7 @@
 		"preview": "nuxt preview",
 		"lint": "oxlint .",
 		"lint:fix": "oxlint . --fix",
+		"deploy": "npx vercel deploy --prod",
 		"articles:sync": "tsx scripts/sync-articles-to-github.ts",
 		"articles:sync:dry": "tsx scripts/sync-articles-to-github.ts --dry-run",
 		"articles:commit": "./scripts/commit-articles-repo.sh"
@@ -21,6 +22,7 @@
 		"@tiptap/core": "3.22.5",
 		"@vercel/analytics": "^2.0.1",
 		"comark": "^0.3.2",
+		"katex": "^0.16.46",
 		"nanoid": "^5.1.11",
 		"nuxt": "^4.4.4",
 		"rate-limiter-flexible": "^11.1.0",

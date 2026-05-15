@@ -1,16 +1,21 @@
 import { customAlphabet } from 'nanoid'
-import slugify from 'slugify'
 
 const idAlphabet = '0123456789abcdefghjkmnpqrstuvwxyz'
 const random4 = customAlphabet(idAlphabet, 4)
 
+export function unicodeSlugify(input: string): string {
+  return input
+    .normalize("NFKC")
+    .toLowerCase()
+    .trim()
+    .replace(/[\s/_]+/gu, "-")
+    .replace(/[^\p{L}\p{N}\p{M}-]+/gu, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export function makePostSlug(title: string) {
-	const base =
-		slugify(title || 'untitled', {
-			lower: true,
-			strict: true,
-			trim: true,
-		}) || 'untitled'
+	const base = unicodeSlugify(title) || 'untitled'
 
 	return `${base}_${random4()}`
 }

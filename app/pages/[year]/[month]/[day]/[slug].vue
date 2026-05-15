@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ComarkRenderer } from '@comark/vue'
 import { parse } from '@comark/vue/parse'
 import highlight from 'comark/plugins/highlight'
 import headings from 'comark/plugins/headings'
 import security from 'comark/plugins/security'
+import math from 'comark/plugins/math'
 import githubLight from '@shikijs/themes/github-light'
 import githubDark from '@shikijs/themes/github-dark'
 import { detectTitleDirection } from '../../../../utils/text-direction'
@@ -27,6 +27,7 @@ const postPath = computed(() => {
 })
 
 const plugins = [
+  math(),
   security(),
   highlight({
     themes: {
@@ -112,7 +113,7 @@ useHead({
 	<article v-if="tree" class="article" :dir="postDir">
 		<header>
 			<h1
-				class="mx-0 mt-0 mb-(--space-title-author) text-[4rem] leading-none font-extrabold tracking-[-0.028em] text-highlighted dark:font-bold dark:tracking-[0.01em] rtl:tracking-normal! rtl:font-[Vazirmatn,(--font-display)]!"
+				class="mx-0 mt-0 mb-(--space-title-author) text-[3rem] leading-none font-extrabold tracking-[-0.028em] text-highlighted dark:font-bold dark:tracking-[0.01em] rtl:tracking-normal! rtl:font-[Vazirmatn,(--font-display)]!"
 			>
 				{{ rawTitle }}
 			</h1>

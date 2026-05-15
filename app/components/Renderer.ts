@@ -1,4 +1,5 @@
 import { defineComarkComponent } from '@comark/vue'
+import { Math } from '@comark/vue/plugins/math'
 import {
 	ProseA,
 	ProseBlockquote,
@@ -48,5 +49,6 @@ export default defineComarkComponent({
     ProseThead,
     ProseTr,
     ProseUl,
+    Math
   }
 })
