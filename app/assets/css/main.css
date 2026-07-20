@@ -20,7 +20,7 @@
 	--font-body: Vazirmatn, 'Inter', 'Tel Story', 'Iowan Old Style', 'Palatino Linotype', Georgia,
 		serif;
 	--font-accent-serif: 'Playfair Display', Vazirmatn, 'Times New Roman', Georgia, serif;
-	--font-mono: 'JetBrains Mono', Vazirmatn, 'SF Mono', Menlo, ui-monospace, monospace;
+	--font-mono: 'JetBrains Mono', 'SF Mono', Menlo, ui-monospace, monospace;
 
 	--ui-text-dimmed: #6b7280;
 	--ui-text-muted: #4b5563;
@@ -48,7 +48,7 @@
 		serif;
 	--font-accent-serif: 'Tel Story', Vazirmatn, 'Iowan Old Style', 'Palatino Linotype',
 		'Times New Roman', serif;
-	--font-mono: ui-monospace, Vazirmatn, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html.dark .shiki span {

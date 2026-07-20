@@ -13,7 +13,7 @@ defineProps({
 
 <template>
   <div
-    class="w-full h-full flex flex-col p-[60px] justify-between bg-default text-[#15140f] dark:bg-neutral-900 dark:text-white"
+    class="w-full h-full flex flex-col p-[60px] justify-between bg-[#f9f9f9] text-[#15140f] dark:bg-neutral-900 dark:text-white"
     :style="backgroundImage ? { backgroundImage: `url(${backgroundImage})` } : void 0"
   >
     <div class="flex flex-col gap-6">
