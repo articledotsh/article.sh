@@ -1,4 +1,10 @@
 <script setup lang="ts">
+useHead({
+	htmlAttrs: {
+		lang: 'en',
+	},
+})
+
 const colorMode = useColorMode()
 
 const isDark = computed(() => colorMode.value === 'dark')

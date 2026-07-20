@@ -7,7 +7,8 @@ defineProps({
   date: { type: String, required: false, default: "" },
   category: { type: String, required: false, default: "" },
   avatar: { type: String, required: false },
-  backgroundImage: { type: String, required: false }
+  backgroundImage: { type: String, required: false },
+  tree: { type: Object, required: false },
 });
 </script>
 

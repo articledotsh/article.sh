@@ -7,6 +7,7 @@ import math from 'comark/plugins/math'
 import githubLight from '@shikijs/themes/github-light'
 import githubDark from '@shikijs/themes/github-dark'
 import { detectTitleDirection } from '../../../../utils/text-direction'
+import { resolveArticleDescription } from '../../../../utils/seo-description'
 
 const route = useRoute()
 
@@ -66,6 +67,10 @@ const pageTitle = computed(() => {
 	return t ? `${t}` : 'Article'
 })
 
+const seoDescription = computed(() =>
+	resolveArticleDescription(rawDescription.value, tree.value, pageTitle.value),
+)
+
 const canonicalUrl = computed(() => `${origin.value}${route.path.split('?')[0]}`)
 
 const isoPublished = computed(() => {
@@ -77,35 +82,26 @@ const isoPublished = computed(() => {
 
 const colorMode = useColorMode()
 
-useSeoMeta({
-	title: pageTitle,
-	description: rawDescription,
-	author: () => author.value || undefined,
-	robots: () => (tree.value ? 'index,follow' : 'noindex,nofollow'),
-	ogTitle: pageTitle,
-	ogDescription: rawDescription,
-	ogUrl: canonicalUrl,
-	ogType: 'article',
-	ogSiteName: 'Article.sh',
-	ogLocale: 'en_US',
-	articlePublishedTime: () => isoPublished.value || undefined,
-	twitterCard: 'summary_large_image',
-	twitterTitle: pageTitle,
-	twitterDescription: rawDescription,
-})
-
-defineOgImage('BlogPost', {
+const ogImageProps = {
 	colorMode: () => (colorMode.value === 'dark' ? 'dark' : 'light'),
-  title: () => rawTitle.value.trim() || 'Article.sh',
-	description: rawDescription,
+	title: () => rawTitle.value.trim() || 'Article.sh',
+	description: () => seoDescription.value,
 	author: () => author.value,
 	date: () => when.value,
 	category: 'Article.sh',
-	tree: tree
-})
+	tree,
+}
 
-useHead({
-	link: [{ rel: 'canonical', href: canonicalUrl }],
+useArticleSeo({
+	title: pageTitle,
+	description: seoDescription,
+	url: canonicalUrl,
+	ogType: 'article',
+	robots: computed(() => (tree.value ? 'index,follow' : 'noindex,nofollow')),
+	author: () => author.value || undefined,
+	articlePublishedTime: () => isoPublished.value || undefined,
+	ogImageComponent: 'BlogPost',
+	ogImageProps,
 })
 </script>
 

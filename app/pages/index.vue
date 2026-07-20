@@ -5,12 +5,6 @@ import { createImageHandler } from '@nuxt/ui/utils/editor'
 import { detectTitleDirection } from '../utils/text-direction'
 import { nextTick, onBeforeUnmount, onMounted, unref, watch } from 'vue'
 
-defineOgImage('NuxtSeo', {
-	title: 'Article.sh',
-	description:
-		'Write and publish beautiful markdown articles with a fast, minimal editing experience.',
-})
-
 const site = useSiteConfig()
 
 const homeDescription =
@@ -19,22 +13,17 @@ const homeOgDescription =
 	'Write and publish beautiful markdown articles with a fast, minimal editing experience.'
 const origin = computed(() => String(site.url || 'https://article.sh').replace(/\/+$/, ''))
 
-useSeoMeta({
+useArticleSeo({
 	title: 'Article.sh',
 	description: homeDescription,
-	robots: 'index,follow',
-	ogSiteName: 'Article.sh',
-	ogTitle: 'Article.sh',
 	ogDescription: homeOgDescription,
-	ogUrl: () => `${origin.value}/`,
+	url: computed(() => `${origin.value}/`),
 	ogType: 'website',
-	twitterCard: 'summary_large_image',
-	twitterTitle: 'Article.sh',
-	twitterDescription: homeOgDescription,
-})
-
-useHead({
-	link: [{ rel: 'canonical', href: `${origin.value}/` }],
+	ogImageComponent: 'NuxtSeo',
+	ogImageProps: {
+		title: 'Article.sh',
+		description: homeOgDescription,
+	},
 })
 
 const defaultImageHandler = createImageHandler()

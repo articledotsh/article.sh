@@ -52,6 +52,16 @@ const proseComponents = {
 	tr: ProseTr,
 	ul: ProseUl,
 } as Record<string, unknown>
+
+const site = useSiteConfig()
+const origin = computed(() => String(site.url || 'https://article.sh').replace(/\/+$/, ''))
+
+useArticleSeo({
+	title: 'Markdown + Comark syntax playground',
+	description: 'Internal playground for Article.sh markdown rendering.',
+	url: computed(() => `${origin.value}/markdown`),
+	robots: 'noindex,nofollow',
+})
 const markdown = `
 ---
 title: "Markdown + Comark syntax playground"
