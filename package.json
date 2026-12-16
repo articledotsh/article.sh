@@ -1,5 +1,14 @@
 {
 	"name": "article.sh",
+	"description": "A Markdown editor and publisher backed by GitHub.",
+	"homepage": "https://article.sh",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/articledotsh/article.sh.git"
+	},
+	"bugs": {
+		"url": "https://github.com/articledotsh/article.sh/issues"
+	},
 	"private": true,
 	"type": "module",
 	"scripts": {
