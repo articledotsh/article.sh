@@ -63,7 +63,7 @@ const hasDraftContent = computed(
 )
 const draftLabel = computed(() => {
 	if (draftSaving.value) return 'Saving…'
-	return hasDraftContent.value ? 'Draft Saved' : 'New Draft'
+	return hasDraftContent.value ? 'Draft saved' : 'New draft'
 })
 const docDir = computed<'ltr' | 'rtl'>(() =>
 	documentDir.value.mode === 'manual' ? documentDir.value.value : detectTitleDirection(title.value),
@@ -391,10 +391,7 @@ function toggleRtlMode() {
 		<div class="writer-shell">
 			<div class="writer-toolbar">
 				<div class="writer-status" aria-live="polite">
-					<span class="status-badge" :class="{ 'status-badge--active': hasDraftContent }">
-						<span class="status-dot" aria-hidden="true" />
-						{{ draftLabel }}
-					</span>
+					<span class="status-badge">{{ draftLabel }}</span>
 					<template v-if="bodyWordCount > 0">
 						<span class="writer-stat">
 							{{ bodyWordCountLabel }} {{ bodyWordCount === 1 ? 'word' : 'words' }}
@@ -568,18 +565,6 @@ function toggleRtlMode() {
 						</div>
 					</template>
 				</UModal>
-			</div>
-
-			<div class="writer-footer">
-				<p class="writer-hint">
-					<kbd>/</kbd>
-					<span>for blocks</span>
-					<span class="writer-hint-dot" aria-hidden="true">·</span>
-					<span>Images by URL</span>
-					<span class="writer-hint-dot" aria-hidden="true">·</span>
-					<span>Markdown supported</span>
-				</p>
-				<p class="writer-hint writer-hint--muted">Autosaved in this browser</p>
 			</div>
 		</div>
 	</div>
