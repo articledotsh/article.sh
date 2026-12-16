@@ -1,15 +1,23 @@
 <script setup lang="ts">
-useHead({
-	htmlAttrs: {
-		lang: 'en',
-	},
-})
-
+const route = useRoute()
 const colorMode = useColorMode()
 
 const isDark = computed(() => colorMode.value === 'dark')
 const colorModeIcon = computed(() => (isDark.value ? 'i-lucide-sun' : 'i-lucide-moon'))
 const colorModeLabel = computed(() => (isDark.value ? 'Switch to light mode' : 'Switch to dark mode'))
+const isWriteActive = computed(() => route.path === '/')
+
+useHead(() => ({
+	htmlAttrs: {
+		lang: 'en',
+	},
+	meta: [
+		{
+			name: 'theme-color',
+			content: isDark.value ? '#0b0c0c' : '#f8f6f1',
+		},
+	],
+}))
 
 function toggleColorMode() {
 	colorMode.preference = isDark.value ? 'light' : 'dark'
@@ -18,44 +26,47 @@ function toggleColorMode() {
 
 <template>
 	<UApp>
-		<div class="flex min-h-dvh flex-col">
-			<header class="sticky top-0 z-50 w-full bg-default text-default">
-				<div
-					class="mx-auto flex h-8 max-w-[732px] items-center justify-between gap-3 px-5 md:h-7 md:px-6"
-				>
-					<nav
-						class="flex min-w-0 flex-wrap items-center gap-x-2 text-[11px] leading-tight md:text-[12px] md:leading-none font-[(--font-ui)]"
-						aria-label="Primary"
-					>
-						<NuxtLink
-							to="/"
-							class="shrink-0 font-semibold text-highlighted hover:underline"
-						>
-							Article.sh
+		<div class="site-frame">
+			<a href="#main-content" class="skip-link">Skip to content</a>
+			<header class="site-header">
+				<div class="site-header-inner">
+					<div class="site-header-left">
+						<NuxtLink to="/" class="brand-wordmark" aria-label="Article.sh home" translate="no">
+							<span>article</span><span class="brand-wordmark-dot">.</span><span class="brand-wordmark-tld">sh</span>
 						</NuxtLink>
-						<span class="shrink-0 text-dimmed" aria-hidden="true">|</span>
-						<NuxtLink to="/" class="shrink-0 text-toned hover:underline">
-							Write
-						</NuxtLink>
-					</nav>
-					<ClientOnly>
-						<UButton
-							class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm! border-0 bg-transparent! text-default! shadow-none hover:bg-(--ui-border-muted)!"
-							:icon="colorModeIcon"
-							color="neutral"
-							variant="ghost"
-							size="xs"
-							:ui="{ base: 'inline-flex items-center justify-center p-0' }"
-							:aria-label="colorModeLabel"
-							:title="colorModeLabel"
-							@click="toggleColorMode"
-						/>
-					</ClientOnly>
+						<span class="site-header-divider" aria-hidden="true" />
+						<nav aria-label="Primary">
+							<NuxtLink
+								to="/"
+								class="site-nav-link"
+								:class="{ 'site-nav-link--active': isWriteActive }"
+								:aria-current="isWriteActive ? 'page' : undefined"
+							>
+								<UIcon name="i-lucide-pen-line" class="size-3.5" aria-hidden="true" />
+								Write
+							</NuxtLink>
+						</nav>
+					</div>
+					<div class="site-header-right">
+						<span class="site-header-tagline">Markdown in. Markdown out.</span>
+						<ClientOnly>
+							<button
+								type="button"
+								class="theme-toggle"
+								:aria-label="colorModeLabel"
+								:title="colorModeLabel"
+								@click="toggleColorMode"
+							>
+								<UIcon :name="colorModeIcon" class="size-4" aria-hidden="true" />
+							</button>
+							<template #fallback>
+								<span class="theme-toggle" aria-hidden="true" />
+							</template>
+						</ClientOnly>
+					</div>
 				</div>
 			</header>
-			<main
-				class="mx-auto flex w-full max-w-[732px] flex-1 flex-col px-5 pb-10 pt-3 md:px-6 md:pt-4"
-			>
+			<main id="main-content" class="site-main">
 				<NuxtPage />
 			</main>
 		</div>
