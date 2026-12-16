@@ -1,5 +1,5 @@
-import { defineComarkComponent } from '@comark/vue'
-import { Math } from '@comark/vue/plugins/math'
+import { defineMarkdownDocumentComponent } from '@comark/vue'
+import { Math } from '@comark/plugin-katex/vue'
 import {
 	ProseA,
 	ProseBlockquote,
@@ -25,7 +25,7 @@ import {
 	ProseUl,
 } from '#components'
 
-export default defineComarkComponent({
+export default defineMarkdownDocumentComponent({
   components: {
     ProseA,
     ProseBlockquote,

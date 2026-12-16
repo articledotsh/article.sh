@@ -29,7 +29,7 @@ const AI_AGENT_USER_AGENT_MARKERS = [
 ] as const
 
 function mediaTypeOnly(part: string) {
-	return part.trim().split(';')[0].trim().toLowerCase()
+	return (part.trim().split(';')[0] ?? '').trim().toLowerCase()
 }
 
 function isJsonMediaType(t: string) {

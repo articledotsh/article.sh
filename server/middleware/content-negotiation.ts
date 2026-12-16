@@ -54,7 +54,7 @@ function negotiatePostFormat(
 export default defineEventHandler(async (event) => {
 	if (event.node.req.method !== 'GET') return
 
-	const path = event.path.split('?')[0]
+	const path = event.path.split('?')[0] ?? ''
 
 	if (path === '/') {
 		const fmt = negotiateRootFormat(event)

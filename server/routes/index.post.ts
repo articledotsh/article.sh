@@ -31,7 +31,7 @@ async function enforceRateLimit(event: H3Event) {
 		const retryAfterSeconds = Math.max(1, Math.ceil((info?.msBeforeNext || 1000) / 1000))
 		setHeader(event, 'x-ratelimit-limit', String(RATE_LIMIT_MAX))
 		setHeader(event, 'x-ratelimit-remaining', String(Math.max(0, info?.remainingPoints || 0)))
-		setHeader(event, 'retry-after', String(retryAfterSeconds))
+		setHeader(event, 'retry-after', retryAfterSeconds)
 		throw createError({ statusCode: 429, statusMessage: 'Rate limit exceeded' })
 	}
 }

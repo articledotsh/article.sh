@@ -1,5 +1,7 @@
 import { toValue, type MaybeRefOrGetter } from 'vue'
 
+type OgImageComponentName = Parameters<typeof defineOgImage>[0]
+
 export type ArticleSeoOptions = {
 	title: MaybeRefOrGetter<string>
 	description: MaybeRefOrGetter<string>
@@ -12,7 +14,7 @@ export type ArticleSeoOptions = {
 	ogType?: 'website' | 'article'
 	author?: MaybeRefOrGetter<string | undefined>
 	articlePublishedTime?: MaybeRefOrGetter<string | undefined>
-	ogImageComponent?: string
+	ogImageComponent?: OgImageComponentName
 	ogImageProps?: MaybeRefOrGetter<Record<string, unknown>>
 }
 
@@ -29,25 +31,21 @@ function resolveProps(props: MaybeRefOrGetter<Record<string, unknown>>) {
 }
 
 export function useArticleSeo(options: ArticleSeoOptions) {
-	const route = useRoute()
-	const nuxtApp = useNuxtApp()
-
+	let ogImagePath: string | undefined
 	if (options.ogImageComponent && options.ogImageProps) {
-		defineOgImage(options.ogImageComponent, options.ogImageProps)
+		ogImagePath = defineOgImage(
+			options.ogImageComponent,
+			resolveProps(options.ogImageProps) as never,
+		)[0]
 	}
+
+	const ogImageUrl = ogImagePath
+		? withSiteUrl(ogImagePath, { withBase: true, canonical: !import.meta.dev })
+		: undefined
 
 	const resolveOgImage = () => {
 		if (options.ogImage) return toValue(options.ogImage)
-		if (!options.ogImageComponent || !options.ogImageProps) return undefined
-
-		return nuxtApp.runWithContext(() => {
-			const { path } = getOgImagePath(route.path, {
-				component: options.ogImageComponent,
-				props: resolveProps(options.ogImageProps),
-			})
-
-			return withSiteUrl(path, { withBase: true, canonical: !import.meta.dev })
-		})
+		return ogImageUrl?.value
 	}
 
 	useSeoMeta({

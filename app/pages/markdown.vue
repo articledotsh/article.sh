@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Comark } from '@comark/vue'
+import { Markdown } from '@comark/vue'
 import {
 	ProseA,
 	ProseBlockquote,
@@ -184,6 +184,6 @@ Hello **World** with :my-component{.text-red name="foo"}!
 
 <template>
 	<div class="prose prose-sm mx-auto max-w-3xl p-6">
-		<Comark :markdown="markdown" :components="proseComponents" />
+		<Markdown :value="markdown" :components="proseComponents" />
 	</div>
 </template>

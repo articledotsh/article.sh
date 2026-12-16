@@ -1,6 +1,6 @@
 export default defineNuxtConfig({
 	modules: ['@nuxt/ui', '@vercel/analytics', 'nuxt-og-image'],
-	css: ['~/assets/css/fonts-merged.css', '~/assets/css/main.css'],
+	css: ['~/assets/css/fonts-merged.css', '@comark/plugin-katex/katex.css', '~/assets/css/main.css'],
 	compatibilityDate: '2026-04-24',
 	site: {
 		url: 'https://article.sh',

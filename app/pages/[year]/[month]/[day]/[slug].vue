@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { parse } from '@comark/vue/parse'
-import highlight from 'comark/plugins/highlight'
-import headings from 'comark/plugins/headings'
+import { parseMarkdown } from '@comark/vue/parse'
+import highlight from '@comark/plugin-shiki'
+import headings from 'comark/plugins/title-description'
 import security from 'comark/plugins/security'
-import math from 'comark/plugins/math'
+import math from '@comark/plugin-katex'
 import githubLight from '@shikijs/themes/github-light'
 import githubDark from '@shikijs/themes/github-dark'
 import { detectTitleDirection } from '../../../../utils/text-direction'
@@ -46,7 +46,7 @@ const { data: tree } = await useAsyncData(
 	() =>
 		$fetch<string>(`/api/posts/${postPath.value}`, {
 			headers: { Accept: 'text/markdown' },
-		}).then((md) => parse(md, { plugins })),
+		}).then((md) => parseMarkdown(md, { plugins })),
 	{ watch: [postPath] },
 )
 
@@ -89,7 +89,6 @@ const ogImageProps = {
 	author: () => author.value,
 	date: () => when.value,
 	category: 'Article.sh',
-	tree,
 }
 
 useArticleSeo({
@@ -121,7 +120,7 @@ useArticleSeo({
 		</header>
 		<div class="article-body min-h-0 min-w-0" dir="auto">
 			<div class="prose">
-				<Renderer :tree="tree" />
+				<Renderer :value="tree" />
 			</div>
 		</div>
 	</article>

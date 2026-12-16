@@ -19,7 +19,7 @@ useArticleSeo({
 	ogDescription: homeOgDescription,
 	url: computed(() => `${origin.value}/`),
 	ogType: 'website',
-	ogImageComponent: 'NuxtSeo',
+	ogImageComponent: 'NuxtSeo.takumi',
 	ogImageProps: {
 		title: 'Article.sh',
 		description: homeOgDescription,
@@ -282,7 +282,10 @@ function getImageToolbarItems(editor: TiptapEditor) {
 	]
 }
 
-function shouldShowImageBubble(p: { editor: TiptapEditor; view?: { hasFocus: () => boolean } }) {
+function shouldShowImageBubble(p: {
+	editor: { isEditable: boolean; isActive: (name: string) => boolean }
+	view?: { hasFocus: () => boolean }
+}) {
 	return !!p.view && p.editor.isEditable && p.editor.isActive('image') && p.view.hasFocus()
 }
 

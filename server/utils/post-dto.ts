@@ -14,7 +14,7 @@ export function parseFrontmatter(markdown: string) {
 	if (!m) return { frontmatter: {} as Record<string, string>, body: markdown }
 
 	const frontmatter: Record<string, string> = {}
-	for (const line of m[1].split('\n')) {
+	for (const line of (m[1] ?? '').split('\n')) {
 		const idx = line.indexOf(':')
 		if (idx === -1) continue
 		const key = line.slice(0, idx).trim()
