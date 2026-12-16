@@ -1,4 +1,12 @@
-import { createError, defineEventHandler, readBody, setHeader, type H3Event } from 'h3'
+import {
+	createError,
+	defineEventHandler,
+	getRequestHeader,
+	getRequestIP,
+	readBody,
+	setResponseHeader,
+	type H3Event,
+} from 'h3'
 import { RateLimiterMemory } from 'rate-limiter-flexible'
 import { createPostFromInput, type CreatePostInput } from '../utils/post-create'
 
@@ -13,25 +21,25 @@ const postCreateLimiter = new RateLimiterMemory({
 })
 
 function clientIp(event: H3Event) {
-	const forwarded = event.node.req.headers['x-forwarded-for']
+	const forwarded = getRequestHeader(event, 'x-forwarded-for')
 	if (typeof forwarded === 'string' && forwarded.trim()) {
 		return forwarded.split(',')[0]?.trim() || 'unknown'
 	}
-	return event.node.req.socket?.remoteAddress || 'unknown'
+	return getRequestIP(event) || 'unknown'
 }
 
 async function enforceRateLimit(event: H3Event) {
 	const key = clientIp(event)
 	try {
 		const state = await postCreateLimiter.consume(key, 1)
-		setHeader(event, 'x-ratelimit-limit', String(RATE_LIMIT_MAX))
-		setHeader(event, 'x-ratelimit-remaining', String(Math.max(0, state.remainingPoints)))
+		setResponseHeader(event, 'x-ratelimit-limit', String(RATE_LIMIT_MAX))
+		setResponseHeader(event, 'x-ratelimit-remaining', String(Math.max(0, state.remainingPoints)))
 	} catch (rejected) {
 		const info = rejected as { msBeforeNext?: number; remainingPoints?: number } | undefined
 		const retryAfterSeconds = Math.max(1, Math.ceil((info?.msBeforeNext || 1000) / 1000))
-		setHeader(event, 'x-ratelimit-limit', String(RATE_LIMIT_MAX))
-		setHeader(event, 'x-ratelimit-remaining', String(Math.max(0, info?.remainingPoints || 0)))
-		setHeader(event, 'retry-after', retryAfterSeconds)
+		setResponseHeader(event, 'x-ratelimit-limit', String(RATE_LIMIT_MAX))
+		setResponseHeader(event, 'x-ratelimit-remaining', String(Math.max(0, info?.remainingPoints || 0)))
+		setResponseHeader(event, 'retry-after', String(retryAfterSeconds))
 		throw createError({ statusCode: 429, statusMessage: 'Rate limit exceeded' })
 	}
 }

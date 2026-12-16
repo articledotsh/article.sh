@@ -1,4 +1,4 @@
-import { createError, defineEventHandler, getRequestHeader, setHeader, type H3Event } from 'h3'
+import { createError, defineEventHandler, getRequestHeader, setResponseHeader, type H3Event } from 'h3'
 import { parseAcceptPreferredFormat, prefersMarkdownViaUserAgent } from '../utils/accept'
 import { loadPostDto } from '../utils/post-dto'
 import { readPostMarkdown } from '../utils/github'
@@ -52,14 +52,14 @@ function negotiatePostFormat(
 }
 
 export default defineEventHandler(async (event) => {
-	if (event.node.req.method !== 'GET') return
+	if (event.req.method !== 'GET') return
 
-	const path = event.path.split('?')[0] ?? ''
+	const path = event.url.pathname
 
 	if (path === '/') {
 		const fmt = negotiateRootFormat(event)
 		if (fmt === 'markdown') {
-			setHeader(event, 'content-type', 'text/markdown; charset=utf-8')
+			setResponseHeader(event, 'content-type', 'text/markdown; charset=utf-8')
 			return `# Article.sh
 
 ## Publish
@@ -74,7 +74,7 @@ export default defineEventHandler(async (event) => {
 `
 		}
 		if (fmt === 'json') {
-			setHeader(event, 'content-type', 'application/json; charset=utf-8')
+			setResponseHeader(event, 'content-type', 'application/json; charset=utf-8')
 			return {
 				name: 'Article.sh',
 				description: 'A distraction-free markdown editor for publishing beautiful articles.',
@@ -104,7 +104,7 @@ export default defineEventHandler(async (event) => {
 		if (!markdown) {
 			throw createError({ statusCode: 404, statusMessage: 'Post not found' })
 		}
-		setHeader(event, 'content-type', 'text/markdown; charset=utf-8')
+		setResponseHeader(event, 'content-type', 'text/markdown; charset=utf-8')
 		return markdown
 	}
 
@@ -112,6 +112,6 @@ export default defineEventHandler(async (event) => {
 	if (!dto) {
 		throw createError({ statusCode: 404, statusMessage: 'Post not found' })
 	}
-	setHeader(event, 'content-type', 'application/json; charset=utf-8')
+	setResponseHeader(event, 'content-type', 'application/json; charset=utf-8')
 	return dto
 })
