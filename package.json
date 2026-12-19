@@ -17,10 +17,7 @@
 		"preview": "nuxt preview",
 		"lint": "oxlint .",
 		"lint:fix": "oxlint . --fix",
-		"deploy": "npx vercel deploy --prod",
-		"articles:sync": "tsx scripts/sync-articles-to-github.ts",
-		"articles:sync:dry": "tsx scripts/sync-articles-to-github.ts --dry-run",
-		"articles:commit": "./scripts/commit-articles-repo.sh"
+		"deploy": "npx vercel deploy --prod"
 	},
 	"dependencies": {
 		"@comark/plugin-katex": "^0.10.1",

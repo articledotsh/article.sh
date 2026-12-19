@@ -31,5 +31,3 @@ Run `pnpm lint` to check the code or `pnpm build` to create a production build.
 
 - Publish with `POST /` and a JSON body containing `title`, `author`, and `content` (Markdown).
 - Read a post at `/{year}/{month}/{day}/{slug}`. Add `.md` or `.json` to the URL to request that format explicitly.
-
-The optional `pnpm articles:sync:dry` and `pnpm articles:sync` commands preview and upload files from a local `articles_repo/` directory, respectively. That directory isn't required to run the app.
